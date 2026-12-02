@@ -241,6 +241,14 @@ jobs:
       - name: 手順書の英語版と日本語版の見出しの整合
         run: ./.github/scripts/guide-parity.sh
 
+      # 規則ファイル（.claude/rules/）と Copilot CLI の入口（.github/instructions/・copilot-instructions.md）の対応。
+      # paths と applyTo の一致、常時の規則の取り込み（Issue #276）。
+      - name: エージェントの規則と入口の整合検査の回帰テスト
+        run: ./.github/scripts/agent-rules-parity.test.sh
+
+      - name: エージェントの規則（.claude/rules/）と Copilot CLI の入口の整合
+        run: ./.github/scripts/agent-rules-parity.sh
+
   # ---------------------------------------------------------------------------
   # IaC セキュリティスキャン
   # ---------------------------------------------------------------------------

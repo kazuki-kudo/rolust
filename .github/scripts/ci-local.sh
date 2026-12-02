@@ -251,7 +251,9 @@ job_release_artifacts() {
     "./cloudformation/target-roles.test.sh" \
     "./.github/scripts/release.test.sh" \
     "./.github/scripts/guide-parity.test.sh" \
-    "./.github/scripts/guide-parity.sh" || return
+    "./.github/scripts/guide-parity.sh" \
+    "./.github/scripts/agent-rules-parity.test.sh" \
+    "./.github/scripts/agent-rules-parity.sh" || return
   pass "$job"
 }
 

@@ -51,6 +51,8 @@ CI（`.github/workflows/ci.yml`）と同じ検査は、**まとめて手元で�
 ./.github/scripts/release.test.sh                    # Release の tarball を作る・検査するスクリプトの回帰テスト
 ./.github/scripts/guide-parity.sh                    # 手順書の英語版（docs/guide/en/）と日本語版の、見出しの階層の列の一致
 ./.github/scripts/guide-parity.test.sh               # その検査の回帰テスト
+./.github/scripts/agent-rules-parity.sh              # 規則ファイル（.claude/rules/）と Copilot CLI の入口の対応（Issue #276）
+./.github/scripts/agent-rules-parity.test.sh         # その検査の回帰テスト
 ./cloudformation/target-roles.test.sh                # ターゲット側ロールのテンプレートの不変条件
 ./.github/scripts/protected-values-guard.sh          # 保護値の検査（gitleaks 8.30.1 が必要）
 (cd infra && terraform fmt -check -recursive && terraform init -backend=false && terraform validate)
@@ -142,7 +144,7 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration
 | `.github/copilot-instructions.md` | Copilot CLI の入口。常に要る規則（`shell-and-aws-cli.md`）を `@` で取り込み、Copilot CLI だけに要る補足を書く |
 | `.github/instructions/*.instructions.md` | Copilot CLI のパス別の入口。`applyTo` に合うファイルを扱うとき、対応する `.claude/rules/*.md` を先に読ませる 1 行だけを書く |
 
-`.claude/rules/` に規則ファイルを足す、または `paths` を変えるときは、対応する `.instructions.md` の `applyTo` も同じ PR で直します（一致の機械判定は Issue #276）。`AGENTS.md` は置きません。Copilot CLI は `CLAUDE.md` と `AGENTS.md` を両方読むので、本文が二重に載るためです。Codex など別のエージェントを足すときに、`AGENTS.md` へ本文を移す案を検討します。`.claude/settings.json` の権限は各エージェントの個人設定で、共有しません。
+`.claude/rules/` に規則ファイルを足す、または `paths` を変えるときは、対応する `.instructions.md` の `applyTo` も同じ PR で直します。`./.github/scripts/agent-rules-parity.sh` が、`paths` と `applyTo` の集合の一致、入口の本文が規則ファイルを指すこと、`paths` を持たない規則（常時の規則）を `copilot-instructions.md` が `@../.claude/rules/<名前>.md` の行で取り込んでいることを検査します。CI の `release-artifacts` ジョブと `ci-local.sh` で走り、読めない形（`paths` のインライン配列など）は通さずに落とします（Issue #276）。`AGENTS.md` は置きません。Copilot CLI は `CLAUDE.md` と `AGENTS.md` を両方読むので、本文が二重に載るためです。Codex など別のエージェントを足すときに、`AGENTS.md` へ本文を移す案を検討します。`.claude/settings.json` の権限は各エージェントの個人設定で、共有しません。
 
 ### Copilot CLI の実測（1.0.118・Windows、2026-12-02）
 

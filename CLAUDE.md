@@ -36,6 +36,8 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration   # �
 ./.github/scripts/release.test.sh                                    # Release の tarball を作る・検査するスクリプトの回帰テスト
 ./.github/scripts/guide-parity.sh                                    # 手順書の英語版（docs/guide/en/）と日本語版の、見出しの階層の列の一致（Issue #205）
 ./.github/scripts/guide-parity.test.sh                               # その検査の回帰テスト
+./.github/scripts/agent-rules-parity.sh                              # 規則ファイル（.claude/rules/）と Copilot CLI の入口の対応（paths と applyTo の一致など。Issue #276）
+./.github/scripts/agent-rules-parity.test.sh                         # その検査の回帰テスト
 ./cloudformation/target-roles.test.sh                                # ターゲット側ロールのテンプレートの不変条件（PyYAML のある Python が要る。PYTHON= で指す）
 ./.github/scripts/protected-values-guard.sh                          # 保護値の検査（追跡ファイルと起点以降の履歴・メッセージ。gitleaks 8.30.1 が要る。Issue #177）
 ./.github/scripts/protected-values-guard.test.sh                     # 保護値の検査の回帰テスト
@@ -128,7 +130,7 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration   # �
   - 要件・画面設計・IAM の設計判断の経緯（旧リポジトリ）: `aidlc/spaces/default/intents/260728-rolust-iam-trust/`（現在の設計は `docs/design/`）
   - 2026-09-20 時点のコード知識（旧リポジトリ）: `aidlc/spaces/default/codekb/rolust/`
 - 領域別の規則: `.claude/rules/`（`frontend.md` は `packages/web/`、`aws-infra.md` は `infra/`・`.github/` のファイルを読んだときに読み込まれる）。これが本文の正本である
-- Copilot CLI 用の入口（本文は持たず、`.claude/rules/` を指す。Issue #275）: `.github/copilot-instructions.md`（常に読む `shell-and-aws-cli.md` を取り込み、Copilot CLI だけに要る補足を書く）と `.github/instructions/*.instructions.md`（`applyTo` に合うファイルを扱うとき、対応する規則ファイルを先に読ませる）。Copilot CLI は `CLAUDE.md` をそのまま読み、`.claude/rules/` は自動では読まない。`.claude/rules/` に規則ファイルを足す・`paths` を変えるときは、対応する `.instructions.md` の `applyTo` も同じ PR で直す。経緯と実測は `docs/development.md` の「エージェントの設定」
+- Copilot CLI 用の入口（本文は持たず、`.claude/rules/` を指す。Issue #275）: `.github/copilot-instructions.md`（常に読む `shell-and-aws-cli.md` を取り込み、Copilot CLI だけに要る補足を書く）と `.github/instructions/*.instructions.md`（`applyTo` に合うファイルを扱うとき、対応する規則ファイルを先に読ませる）。Copilot CLI は `CLAUDE.md` をそのまま読み、`.claude/rules/` は自動では読まない。`.claude/rules/` に規則ファイルを足す・`paths` を変えるときは、対応する `.instructions.md` の `applyTo` も同じ PR で直す（`agent-rules-parity.sh` が対応を検査し、CI の `release-artifacts` が落とす。Issue #276）。経緯と実測は `docs/development.md` の「エージェントの設定」
 
 ## 言語
 
