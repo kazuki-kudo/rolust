@@ -131,6 +131,29 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration
 | 属性列 | attribute column |
 | 保全方式 | preservation merge |
 
+## エージェントの設定（Claude Code・Copilot CLI）
+
+開発では Claude Code と GitHub Copilot CLI のどちらも使えます（Issue #275）。規約の本文は 1 か所に保ち、エージェントごとに複写しません。
+
+| ファイル | 役割 |
+|---|---|
+| `CLAUDE.md` | 規約の本文の正本。Claude Code も Copilot CLI も読む |
+| `.claude/rules/*.md` | 領域別の規則の正本。Claude Code は `paths` に合うファイルを読んだときに読み込む。Copilot CLI は自動では読まない |
+| `.github/copilot-instructions.md` | Copilot CLI の入口。常に要る規則（`shell-and-aws-cli.md`）を `@` で取り込み、Copilot CLI だけに要る補足を書く |
+| `.github/instructions/*.instructions.md` | Copilot CLI のパス別の入口。`applyTo` に合うファイルを扱うとき、対応する `.claude/rules/*.md` を先に読ませる 1 行だけを書く |
+
+`.claude/rules/` に規則ファイルを足す、または `paths` を変えるときは、対応する `.instructions.md` の `applyTo` も同じ PR で直します（一致の機械判定は Issue #276）。`AGENTS.md` は置きません。Copilot CLI は `CLAUDE.md` と `AGENTS.md` を両方読むので、本文が二重に載るためです。Codex など別のエージェントを足すときに、`AGENTS.md` へ本文を移す案を検討します。`.claude/settings.json` の権限は各エージェントの個人設定で、共有しません。
+
+### Copilot CLI の実測（1.0.118・Windows、2026-12-02）
+
+- ルートの `CLAUDE.md` は読まれます。
+- `@` は、ファイルからの相対（`.github/copilot-instructions.md` の `@../.claude/rules/x.md`）もルートからの相対も展開されます。ファイルからの相対で書きます。
+- `.claude/rules/` は自動では読まれず、`paths` も効きません。`applyTo` に合うファイルを読むと `*.instructions.md` が読まれ、その「規則ファイルを読め」の 1 行に従って `.claude/rules/*.md` まで読みます。カンマ区切りの `applyTo`（`"infra/**,.github/**"`）は、2 つ目以降の glob も効きます。
+- 既定のシェルは PowerShell です。`CLAUDE.md` と規則のコマンドは Bash 構文なので、`*.sh` は `bash ./x.sh` で呼びます。PowerShell の PATH で `bash` を解決すると、Git Bash が先に当たるのが前提です（WSL の `bash.exe` も PATH にあるので、`bash -c 'uname -s'` が `MINGW` で始まることを確かめます）。
+- 環境変数 `GH_TOKEN` が fine-grained PAT のままだと、Copilot CLI は `Authentication failed` で落ちます（`gh` の認証には使えるが、Copilot CLI が要る権限を持たないため）。`env -u GH_TOKEN copilot …` で外して実行し、`/login` で入った資格情報を使います。
+- 非対話の実行（`copilot -p …`）では、権限の確認に答える人がいないので、シェルは拒否されます。読み取りだけなら `--allow-tool='read'` で足ります。
+- 未実測: Copilot CLI 経由での `bash ./x.sh` の実行と、`subagent-driven-development`（Superpowers のプラグイン導入が要る）。確かめるまで、Copilot CLI では plan を inline で実行します。
+
 ## 設計の記録
 
 要件・画面設計・IAM ポリシーの設計判断の正本は `docs/design/` にあります（案内は `docs/design/README.md`）。変更は、それを必要とする作業と同じ PR で更新します。

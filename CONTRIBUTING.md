@@ -62,4 +62,4 @@ Issue や PR に本文を投稿する前にも、`./.github/scripts/protected-va
 
 ## 開発の手引き
 
-ディレクトリ構成、コマンド、テストの方針、統合テストの前提は [docs/development.md](docs/development.md) にあります。
+ディレクトリ構成、コマンド、テストの方針、統合テストの前提は [docs/development.md](docs/development.md) にあります。AI コーディングエージェント（Claude Code・GitHub Copilot CLI）で開発するときの設定の構成は、同じ文書の「エージェントの設定」にあります。
