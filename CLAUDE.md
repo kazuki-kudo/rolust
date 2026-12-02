@@ -45,12 +45,12 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration   # �
 ## 開発フロー（Superpowers）
 
 - 作業の単位は GitHub Issues（kazuki-kudo/rolust）。依頼には Issue 番号を添え、spec・コミット・PR にも含める。
-- 入口は `superpowers:brainstorming`。bounded な修正はチャットで短い設計を承認してから実装し、architectural な変更は spec と plan を作る。
+- 入口は `superpowers:brainstorming`。bounded な修正はチャットで短い設計を承認してから実装し、architectural な変更は spec と plan を作る。Superpowers のスキル名は Claude Code と Copilot CLI で共通で、この節の工程はどちらでも同じに進める。ただし Copilot CLI で `subagent-driven-development` が動くかは未実測なので、Copilot CLI では plan を inline で実行する（Issue #275）。
 - brainstorming では、変更が触れる FR・画面・IAM の記述を `docs/design/` で確かめてから設計する。
 - spec は「正本への反映」節を必ず持ち、覆す・足す ID と節を列挙する。該当が無ければ「なし」と書く（確認を飛ばしたのか、該当が無かったのかを区別するため）。bounded ではチャットの設計に同じ列挙を含める。正本の更新は plan のタスクに含め、実装と同じ PR で行う。
 - 正本に無い凍結文書（旧リポジトリ `rolust-legacy` の `aidlc/` にある運用手順や CI 設計など）を訂正・変更する必要が出たときは、その文書を旧リポジトリから `docs/design/` に複写して正本にしてから直す（手順は `docs/design/README.md`）。`aidlc/` はこの木には無く、旧リポジトリでも書き換えない。（Issue #182 により 2026-11-04 訂正。訂正前は「`aidlc/` の運用手順や CI 設計など」と、`aidlc/` がこの木にある書き方だった。）
 - spec は `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`、plan は `docs/superpowers/plans/YYYY-MM-DD-<feature>.md` に置く。
-- ブランチ: 現在のチェックアウト上でフィーチャーブランチを切り、worktree は既定では使わない（Windows では worktree ごとに `npm install` が要るため）。並行作業が要るときだけ `.worktrees/` を使う。
+- ブランチ: 現在のチェックアウト上でフィーチャーブランチを切り、worktree は既定では使わない（Windows では worktree ごとに `npm install` が要るため）。並行作業が要るときだけ `.worktrees/` を使う。1 つのチェックアウトで同時に動かすエージェント（Claude Code・Copilot CLI）は 1 つにする。ブランチと作業ツリーを取り合うため（Issue #275）。
 - trunk-based で進める。`main` から短命なブランチを切り、PR を GitHub で merge コミットにより取り込む（`main` の first-parent の履歴では 1 PR が 1 つの merge コミットになり、ブランチのコミットも残る）。`finishing-a-development-branch` では「push して PR」を選び、`main` へのローカル merge はしない。
 - README は日本語（`README.ja.md`）を正本とし、英語（`README.md`）は日本語から訳す。README を変える PR は 2 本を同じ PR で更新し、見出しの構造・順序とリンクを 1 対 1 に揃える。`docs/guide/` は日本語が正本で、`setup.md`・`access-control.md`・`cross-account.md` だけ `docs/guide/en/` に英語版を持つ。この 3 本を変える PR は日本語版と英語版を同じ PR で更新し、見出しの階層の列の一致を `guide-parity.sh` が検査する。ほかの手順書は日本語のみで、英訳しない（Issue #205 により 2026-11-03 訂正: 訂正前は `docs/guide/` 全体を日本語のみとしていた。Issue #245 により 2026-11-03 追記: `cross-account.md` を足して 3 本にした。Issue #179。`CONTRIBUTING.md` の「README を更新する」）。
 - 利用者に影響する変更（機能・画面・API の挙動、Terraform の変数や出力、更新のときの作業）は、同じ PR で `CHANGELOG.md` の `## 未リリース` に追記する。`### 更新時にやること` は、通常の更新手順（`docs/guide/operations.md`）に加えて必要な作業があるときだけ書く。タグを打つ前に、見出しを `## vX.Y.Z - 日付` に改める PR を merge する（`CONTRIBUTING.md` の「Release を出す」。Issue #240）。
@@ -83,6 +83,8 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration   # �
 - ChangeRequest は破棄分・失敗分を含めて件数無制限に蓄積する。保持期間・件数上限・TTL は設けない。
 - Assignment の保存はセル単位の即時 API 呼び出しとし、debounce でまとめない。楽観的更新はせず失敗したセルを操作前に戻す仕様のため、まとめると巻き戻し対象が曖昧になる。
 - レイテンシに数値目標を新設しない。NFR-1 が定量しきい値を持たないため、UX 上の手当ては loading 状態の定義で足りる。
+- 監視系（通知・canary・メトリクスのアラーム・予算アラーム・ダッシュボード）は過剰で不要と依頼者が判断した（2026-09-28）。設計でも次の対応候補の提示でも、提案しない。旧リポジトリの運用文書が監視の未充足を指摘していても、それを根拠に起票・推奨しない。ログの保持期間や調査用の保存クエリは、監視とは別に扱う（Issue #275 により 2026-12-02 追記。Claude Code のメモリにだけあった決定の昇格）。
+- 旧 #14（判断待ち・未実測の残件一覧）の項目は、2026-09-30 に依頼者がいずれも着手しないと判断し、not planned で閉じた。RB-1 の通し試験、IAM のレート制限やメモリの実測、1 MB 打ち切りの検知、アカウント運用（コスト配分タグ・台帳など）を、こちらから提案しない。依頼者が個別の Issue として起こしたときだけ扱う（Issue #275 により 2026-12-02 追記。同上）。
 - Assignment の同じセルの同時更新は後勝ちとし、version などの排他は設けない（Issue #121）。セル単位の即時保存は絶対値の書き込みで、別のセルは干渉せず、同じセルはどちらの値も正当なため。排他するのは ChangeRequest の状態遷移だけ（FR-5.8）。Rolust の外からの IAM 変更は防げないので対象外。
 
 ## 進め方の原則
@@ -125,7 +127,8 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration   # �
 - それ以前: 旧リポジトリ（`rolust-legacy`）の `aidlc/`（AI-DLC 時代の記録。凍結済みで書き換えない。設計の根拠や経緯を読む用途に限る。案内は旧リポジトリの `aidlc/README.md`）。**この木には持ち越していない。** 旧リポジトリの plan（`docs/superpowers/plans/`）と履歴・Issue・PR も同じ（Issue #182 により 2026-11-04 訂正。訂正前は `aidlc/` がこの木にある書き方だった）。以下は旧リポジトリの中のパス:
   - 要件・画面設計・IAM の設計判断の経緯（旧リポジトリ）: `aidlc/spaces/default/intents/260728-rolust-iam-trust/`（現在の設計は `docs/design/`）
   - 2026-09-20 時点のコード知識（旧リポジトリ）: `aidlc/spaces/default/codekb/rolust/`
-- 領域別の規則: `.claude/rules/`（`frontend.md` は `packages/web/`、`aws-infra.md` は `infra/`・`.github/` のファイルを読んだときに読み込まれる）
+- 領域別の規則: `.claude/rules/`（`frontend.md` は `packages/web/`、`aws-infra.md` は `infra/`・`.github/` のファイルを読んだときに読み込まれる）。これが本文の正本である
+- Copilot CLI 用の入口（本文は持たず、`.claude/rules/` を指す。Issue #275）: `.github/copilot-instructions.md`（常に読む `shell-and-aws-cli.md` を取り込み、Copilot CLI だけに要る補足を書く）と `.github/instructions/*.instructions.md`（`applyTo` に合うファイルを扱うとき、対応する規則ファイルを先に読ませる）。Copilot CLI は `CLAUDE.md` をそのまま読み、`.claude/rules/` は自動では読まない。`.claude/rules/` に規則ファイルを足す・`paths` を変えるときは、対応する `.instructions.md` の `applyTo` も同じ PR で直す。経緯と実測は `docs/development.md` の「エージェントの設定」
 
 ## 言語
 
