@@ -151,10 +151,10 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration
 - ルートの `CLAUDE.md` は読まれます。
 - `@` は、ファイルからの相対（`.github/copilot-instructions.md` の `@../.claude/rules/x.md`）もルートからの相対も展開されます。ファイルからの相対で書きます。
 - `.claude/rules/` は自動では読まれず、`paths` も効きません。`applyTo` に合うファイルを読むと `*.instructions.md` が読まれ、その「規則ファイルを読め」の 1 行に従って `.claude/rules/*.md` まで読みます。カンマ区切りの `applyTo`（`"infra/**,.github/**"`）は、2 つ目以降の glob も効きます。
-- 既定のシェルは PowerShell です。`CLAUDE.md` と規則のコマンドは Bash 構文なので、`*.sh` は `bash ./x.sh` で呼びます。PowerShell の PATH で `bash` を解決すると、Git Bash が先に当たるのが前提です（WSL の `bash.exe` も PATH にあるので、`bash -c 'uname -s'` が `MINGW` で始まることを確かめます）。
-- 環境変数 `GH_TOKEN` が fine-grained PAT のままだと、Copilot CLI は `Authentication failed` で落ちます（`gh` の認証には使えるが、Copilot CLI が要る権限を持たないため）。`env -u GH_TOKEN copilot …` で外して実行し、`/login` で入った資格情報を使います。
-- 非対話の実行（`copilot -p …`）では、権限の確認に答える人がいないので、シェルは拒否されます。読み取りだけなら `--allow-tool='read'` で足ります。
-- 未実測: Copilot CLI 経由での `bash ./x.sh` の実行と、`subagent-driven-development`（Superpowers のプラグイン導入が要る）。確かめるまで、Copilot CLI では plan を inline で実行します。
+- 既定のシェルは PowerShell です。`CLAUDE.md` と規則のコマンドは Bash 構文なので、`*.sh` は `bash ./x.sh` で呼びます。実測（2026-12-03）では、Copilot CLI 経由の `bash ./t.sh` は Git Bash（`MINGW64`、bash 4.4）で動き、`./t.sh` は出力なしで実行されませんでした。PowerShell の PATH では Git Bash が先に当たりますが、WSL の `bash.exe` も PATH にあるので、順序に依存します。環境が違うときは `bash -c 'uname -s'` が `MINGW` で始まることを確かめます。
+- 環境変数 `GH_TOKEN` が fine-grained PAT のままだと、Copilot CLI は `Authentication failed` で落ちます。Copilot CLI は、環境変数の token（`COPILOT_GITHUB_TOKEN`、`GH_TOKEN`、`GITHUB_TOKEN` の順）を、`/login` で保存した資格情報より先に使います。エラー文は、fine-grained PAT の `Copilot Requests` 権限を求めていて、PAT の権限は直接確かめていませんが、`GH_TOKEN` を外すと通ることから、その PAT がこの権限を持たないと推定しています。`gh` の認証には使えるので、PAT は変えず、`env -u GH_TOKEN copilot …` で外して実行し、`/login` で入った資格情報を使います。外す手間を避けるなら、Copilot 専用の token を `COPILOT_GITHUB_TOKEN` に置く手もあります（`GH_TOKEN` より優先されます）。
+- 非対話の実行（`copilot -p …`）では、権限の確認に答える人がいないので、許可していないツールは拒否されます。読み取りだけなら `--allow-tool='read'` で足ります。シェルは `--allow-tool='shell'` では拒否され（ツール名が `powershell` のため）、`--allow-all-tools` で動きます。後者はシェルを無制限に許すので、使い捨ての作業ディレクトリで、実行するコマンドを指示に書いたときだけ使います。
+- 未実測: `subagent-driven-development`（Superpowers のプラグイン導入が要る）。確かめるまで、Copilot CLI では plan を inline で実行します。
 
 ## 設計の記録
 
