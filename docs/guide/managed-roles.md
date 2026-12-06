@@ -1,5 +1,7 @@
 # 管理対象のロール
 
+[English](en/managed-roles.md) | **日本語**
+
 ## 管理対象は IAMロールのタグで絞り込まれる
 
 apply / diff Lambda の実行ロールが `iam:GetRole` / `iam:UpdateAssumeRolePolicy` を持つ範囲は、**ロールに付いたタグ**で絞り込まれています。

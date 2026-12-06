@@ -76,7 +76,7 @@ aws sts get-caller-identity --query Account --output text    # Check that it is 
 
 If you use SSO, run `aws sso login --profile <profile>` first. If you go on without checking, `terraform init` succeeds, and only the `apply` in step 2 (or the `plan` in step 4) fails with `No valid credential sources found`. **When you open a new shell, run the `export` again.**
 
-The state is kept in S3. `terraform plan` decrypts SSM SecureString values and writes them into the state (see "Sensitive data ends up in the Terraform state" in [limitations.md](../limitations.md) (Japanese)), so you need an encrypted bucket.
+The state is kept in S3. `terraform plan` decrypts SSM SecureString values and writes them into the state (see "Sensitive data ends up in the Terraform state" in [limitations.md](limitations.md)), so you need an encrypted bucket.
 
 **A. If you already have a usable S3 bucket**
 
@@ -123,13 +123,13 @@ Open `terraform.tfvars` in an editor (on Windows you can open it with `code terr
 | `managed_tag_key` / `managed_tag_value` | The tag that marks the roles Rolust can handle. The default is `rolust:managed` = `true` (see the note below) |
 | `region` / `project_name` | The defaults are `ap-northeast-1` / `rolust`. If you do not change them, leave them as they are |
 
-The other variables that are not commented out in the template (the table names, `basic_auth_parameter_name`, `ip_allowlist_parameter_name`, `cloudfront_price_class`, `log_retention_days`) also have the same values as their defaults. The variables that are not in the template (the SSM parameter names `allowed_account_ids_parameter_name`, `auth_mode_parameter_name`, and `auth_cognito_parameter_name`) use their defaults. If you change an SSM parameter name (`*_parameter_name`), you must also rewrite the constant in Lambda@Edge and rebuild (see the `description` of each variable and [limitations.md](../limitations.md) (Japanese)). Unless you have a reason to change them, leave them as they are.
+The other variables that are not commented out in the template (the table names, `basic_auth_parameter_name`, `ip_allowlist_parameter_name`, `cloudfront_price_class`, `log_retention_days`) also have the same values as their defaults. The variables that are not in the template (the SSM parameter names `allowed_account_ids_parameter_name`, `auth_mode_parameter_name`, and `auth_cognito_parameter_name`) use their defaults. If you change an SSM parameter name (`*_parameter_name`), you must also rewrite the constant in Lambda@Edge and rebuild (see the `description` of each variable and [limitations.md](limitations.md)). Unless you have a reason to change them, leave them as they are.
 
 **Do not write credentials** in `terraform.tfvars`. You put the Basic authentication credentials into SSM after the apply.
 
 > **Decide `pool_id`.** Rolust manages only one user pool per deployment. `pool_id` is its identifier (alphanumeric characters and `.` `_` `-`, 1 to 64 characters), and it becomes the DynamoDB key and the Lambda environment variable `ROLUST_POOL_ID`. **When you update an existing deployment, use the same value as the identifier of the existing user pool** (if you change it, the data you had until then becomes invisible). In every later `terraform plan` and `terraform apply`, use the same value from `terraform.tfvars`.
 
-> **Decide `managed_tag_key` and `managed_tag_value` first.** The only roles Rolust can handle are those that carry this tag. The default is `rolust:managed` = `true`. For details, read "Managed roles are narrowed down by IAM role tags" in [managed-roles.md](../managed-roles.md) (Japanese).
+> **Decide `managed_tag_key` and `managed_tag_value` first.** The only roles Rolust can handle are those that carry this tag. The default is `rolust:managed` = `true`. For details, read "Managed roles are narrowed down by IAM role tags" in [managed-roles.md](managed-roles.md).
 
 > **Keep a copy of `terraform.tfvars` and `backend.hcl` outside the extracted directory.** When you update to a new version, you carry these two files over to the new extracted directory ([operations.md](../operations.md#新しいバージョンに更新する経路-a) (Japanese)). They are not in the tarball (they are values specific to each environment), and if you lose them you no longer know your `pool_id`, and the data you had until then becomes invisible.
 >
@@ -256,7 +256,7 @@ terraform -chdir=infra output -raw console_url
 
 ### Reference: create a role with an empty trust policy (a role that has no IAM users yet)
 
-This is an example of creating a role that is tagged at creation (the tagging of step 5) and whose trust policy holds only `RolustPlaceholder`. When you add the first user and apply, Rolust removes the placeholder (see "A trust policy cannot be made 'empty'" in [managed-roles.md](../managed-roles.md) (Japanese)).
+This is an example of creating a role that is tagged at creation (the tagging of step 5) and whose trust policy holds only `RolustPlaceholder`. When you add the first user and apply, Rolust removes the placeholder (see the section "A trust policy cannot be made "empty"" in [managed-roles.md](managed-roles.md)).
 
 ```bash
 # Run from the root of the extracted directory (with the credentials of the account where you want to create the role. If it is a different account from the deployment account, see the note below)
