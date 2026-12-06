@@ -10,6 +10,9 @@
 
 ### 変更
 
+- 手順書の案内（`docs/guide/README.md`）・概要（`overview.md`）・制約（`limitations.md`）・管理対象のロール（`managed-roles.md`）の英語版を、`docs/guide/en/` に追加した（Issue #283）。Release の tarball にも入る。英語版のある手順書は 7 本になった。日本語版が正本。
+- `SECURITY.md` と `CONTRIBUTING.md` を英語版にし、日本語版（正本）を `SECURITY.ja.md`・`CONTRIBUTING.ja.md` に移した（Issue #283）。Release の tarball には `SECURITY.ja.md` も入る。
+- Issue・PR・脆弱性の報告を、日本語でも英語でも受け付ける（返事は書かれた言語で返す）。Issue テンプレートを英語と日本語の併記にした（Issue #283）。
 - tarball 同梱のエージェント指示書（`AGENTS.md`）を改めた（Issue #264）。`auth_mode = "cognito"` のとき、管理者のユーザ名・メールアドレスと、割り当てるグループ（`viewer` / `editor` / `applier`）を利用者に聞く。エージェントが `terraform plan` で作った `tfplan` と `tfplan.json` は、apply の後に承認なしで消す（ほかのファイルの削除は、従来どおり承認を取る）。英語版の手順書を読むとき、手順の番号で節を引くよう添えた。
 - Cognito の MFA（認証アプリの TOTP）を、変数 `cognito_mfa`（`OFF`（既定）・`OPTIONAL`・`ON`）で選べるようにした（Issue #271。`auth_mode = "cognito"` のときだけ効く）。既定は `OFF` で、既存の環境の plan に差分は出ない。
   - `ON` にすると、管理者は次のサインインで認証アプリの登録を求められる。**認証アプリを失くしたときの復旧は、ユーザの作り直し**（`admin-delete-user` の後に作り直し、権限のグループを割り当て直す。`sub` が変わる）。運用者が MFA の設定を無効にしても、`ON` のプールではコードを求められ続ける。

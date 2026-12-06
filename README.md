@@ -7,7 +7,7 @@ Rolust is a management tool that updates the **trust policies** of AWS IAM roles
 - A **trust policy** (`AssumeRolePolicyDocument`) is the JSON that decides who (which IAM users or services) can assume an IAM role.
 - Rolust adds and removes only the principals in a trust policy that Rolust manages. It **keeps the others as they are and never removes them**, such as service principals, the root of another account, and federated identities.
 
-> **Status**: proof of concept (poc). Before using it in production, read [Constraints and known consequences](docs/guide/README.md#制約と既知の帰結) (in Japanese).
+> **Status**: proof of concept (poc). Before using it in production, read [Constraints and known consequences](docs/guide/en/README.md#constraints-and-known-consequences).
 >
 > Rolust is licensed under the [Apache License 2.0](LICENSE).
 
@@ -65,7 +65,7 @@ The Lambda functions are split into three so that their permissions can be separ
 
 ## Try it
 
-The setup, authentication, and cross-account guides are available **in English**; the other guides are in Japanese only. This section shows only the flow. For the details, read [docs/guide/en/setup.md](docs/guide/en/setup.md) (the Japanese original is [docs/guide/setup.md](docs/guide/setup.md)).
+The overview, setup, authentication, cross-account, managed roles, and limitations guides are available **in English**; the other guides are in Japanese only. This section shows only the flow. For the details, read [docs/guide/en/setup.md](docs/guide/en/setup.md) (the Japanese original is [docs/guide/setup.md](docs/guide/setup.md)).
 
 You need:
 
@@ -84,22 +84,22 @@ The flow (installing from the Release tarball; you need neither `npm` nor a clon
 
 ## Guides
 
-The user guides are in [docs/guide/](docs/guide/README.md). `setup.md`, `access-control.md`, and `cross-account.md` also have English versions (linked in the table); the others are in Japanese only.
+The user guides are in [docs/guide/](docs/guide/README.md) (the English index is [docs/guide/en/README.md](docs/guide/en/README.md)). `overview.md`, `setup.md`, `access-control.md`, `cross-account.md`, `managed-roles.md`, and `limitations.md` also have English versions (linked in the table); the others are in Japanese only.
 
 | Document | Contents |
 |---|---|
-| [overview.md](docs/guide/overview.md) | What Rolust can and cannot do, architecture, display language |
+| [overview.md](docs/guide/overview.md) ([English](docs/guide/en/overview.md)) | What Rolust can and cannot do, architecture, display language |
 | [setup.md](docs/guide/setup.md) ([English](docs/guide/en/setup.md)) | Prerequisites, and the steps from getting Rolust to checking that it works |
 | [access-control.md](docs/guide/access-control.md) ([English](docs/guide/en/access-control.md)) | Authentication (Basic / Cognito), administrator permissions, IP address restriction |
 | [cross-account.md](docs/guide/cross-account.md) ([English](docs/guide/en/cross-account.md)) | Preparing to manage roles in another account |
-| [managed-roles.md](docs/guide/managed-roles.md) | Managed roles (tags, registration, fixing drift, removal) |
+| [managed-roles.md](docs/guide/managed-roles.md) ([English](docs/guide/en/managed-roles.md)) | Managed roles (tags, registration, fixing drift, removal) |
 | [users.md](docs/guide/users.md) | Limits of the user pool, and the allow list of accounts that can be registered |
 | [operations.md](docs/guide/operations.md) | Updating to a new version, deploying the SPA, uninstalling |
-| [limitations.md](docs/guide/limitations.md) | Sensitive data in the Terraform state, and other constraints |
+| [limitations.md](docs/guide/limitations.md) ([English](docs/guide/en/limitations.md)) | Sensitive data in the Terraform state, and other constraints |
 
 ## Contributing
 
-If you want to contribute, read `CONTRIBUTING.md` and `docs/development.md` in the repository (they are not included in the Release tarball).
+If you want to contribute, read `CONTRIBUTING.md` and `docs/development.md` (Japanese) in the repository (they are not included in the Release tarball).
 
 ## Reporting a vulnerability
 

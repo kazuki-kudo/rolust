@@ -379,3 +379,16 @@ Expected: 1 行目の出力なし。差分は plan の Files に挙げたファ�
 ## 総当たりの記録
 
 （Task 8 Step 1 で追記する。）
+
+2026-12-06 の実行時の結果（`.github/scripts`・`.github/ISSUE_TEMPLATE`・翻訳した文書そのものは、それぞれのタスクで直したので除いて読んだ）。
+
+**直した**: `README.md`（10・68・87 行と表・102 行）、`README.ja.md`（10・68・87 行と表・102・106 行）、`CLAUDE.md`（3・20・22・37・57・58 行）、`docs/development.md`（3・52・73・175 行）、`docs/tarball-agent-instructions.md`（22 行）、`docs/design/cd-config.md`（4 行。日本語の正本を指す `CONTRIBUTING.md` を `CONTRIBUTING.ja.md` に）、`docs/design/requirements.md`（冒頭の注記・Issue #205 と #179 の注記・Out of Scope の行）、`docs/design/deployment-strategy.md`（冒頭の注記・§ 配布物）、`CHANGELOG.md`（`## 未リリース`）、`docs/guide/overview.md`（表示言語の既知の限界。Task 6）。
+
+**直さない**:
+- `CHANGELOG.md` 54・71 行 — 過去の版の節（当時の事実の記録）。
+- `CLAUDE.md` 21 行 — `docs/tarball-agent-instructions.md` は日本語のみのまま（対象外）。
+- `docs/design/deployment-strategy.md` 6 行・`requirements.md` 93 行 — 過去の来歴の注記（当時の事実）。
+- `docs/design/ci-config.md` 296・372 行、`rollback-runbook.md` 380 行、`docs/development.md` 101 行 — 「3 本」が英訳と無関係（テストやロールの本数）。
+- `README.md` 24 行 — 管理画面の表示言語の記述で、文書とは無関係。
+- `README.md` 102・106 行 — 英語の README から英語版の `CONTRIBUTING.md`・`SECURITY.md` を指すので正しい。`docs/development.md` (Japanese) は英訳しない文書。
+- `docs/security-review.md` — 凍結した点検の記録（spec の「やってはいけないこと」）。

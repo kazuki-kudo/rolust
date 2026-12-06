@@ -19,7 +19,7 @@
    - `docs/guide/managed-roles.md`: 管理対象のロール（タグ、登録、削除）
    - `docs/guide/users.md`: ユーザプールと、登録できるアカウントの許可リスト
    - `docs/guide/limitations.md`: 導入の前に利用者へ知らせるべき制約（Terraform の state に機微情報が入ることなど）
-4. 利用者の言語で応答します。英語版の手順書があるのは、`setup.md`・`access-control.md`・`cross-account.md` の 3 本だけです（`docs/guide/en/` の下の同名のファイル）。利用者が英語なら、この 3 本は英語版を読みます。ほかは日本語版を読み、利用者の言語で説明します。
+4. 利用者の言語で応答します。英語版の手順書があるのは、`README.md`・`overview.md`・`setup.md`・`access-control.md`・`cross-account.md`・`managed-roles.md`・`limitations.md` の 7 本です（`docs/guide/en/` の下の同名のファイル。Issue #283 により 2026-12-06 訂正: 訂正前は `setup.md`・`access-control.md`・`cross-account.md` の 3 本）。利用者が英語なら、この 7 本は英語版を読みます。ほかは日本語版を読み、利用者の言語で説明します。
 
 ## 質問すること（推測で埋めない）
 

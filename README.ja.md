@@ -7,7 +7,7 @@ Rolust は、AWS IAM ロールの**信頼ポリシー**を、申請と差分の�
 - **信頼ポリシー**（`AssumeRolePolicyDocument`）は、その IAM ロールを誰（どの IAM ユーザやサービス）が引き受けられるかを決める JSON です。
 - Rolust は、信頼ポリシーのうち、Rolust が管理しているプリンシパルだけを足し引きします。サービスプリンシパル・他アカウントの root・フェデレーテッド ID など、管理していないものは**削除せず、そのまま残します**。
 
-> **開発状況**: poc（proof of concept）です。実運用の前に、[制約と既知の帰結](docs/guide/README.md#制約と既知の帰結)（日本語）を必ず読んでください。
+> **開発状況**: poc（proof of concept）です。実運用の前に、[制約と既知の帰結](docs/guide/README.md#制約と既知の帰結)を必ず読んでください。
 >
 > ライセンスは [Apache License 2.0](LICENSE) です。
 
@@ -65,7 +65,7 @@ Lambda を 3 系統に分けているのは、権限を分けるためです。�
 
 ## 試す
 
-導入（setup）・認証（access-control）・クロスアカウント（cross-account）の手順書は**英語版もあります**。ほかの手順書は日本語のみです。ここでは流れだけを示します。詳しくは [docs/guide/setup.md](docs/guide/setup.md) を読んでください（英語版は [docs/guide/en/setup.md](docs/guide/en/setup.md)）。
+概要（overview）・導入（setup）・認証（access-control）・クロスアカウント（cross-account）・管理対象のロール（managed-roles）・制約（limitations）の手順書は**英語版もあります**。ほかの手順書は日本語のみです。ここでは流れだけを示します。詳しくは [docs/guide/setup.md](docs/guide/setup.md) を読んでください（英語版は [docs/guide/en/setup.md](docs/guide/en/setup.md)）。
 
 必要なもの:
 
@@ -84,26 +84,26 @@ Lambda を 3 系統に分けているのは、権限を分けるためです。�
 
 ## 手順書
 
-利用者向けの手順書は [docs/guide/](docs/guide/README.md) にあります。`setup.md`・`access-control.md`・`cross-account.md` は英語版もあります（表にリンクがあります）。ほかは日本語のみです。
+利用者向けの手順書は [docs/guide/](docs/guide/README.md) にあります（英語の案内は [docs/guide/en/README.md](docs/guide/en/README.md)）。`overview.md`・`setup.md`・`access-control.md`・`cross-account.md`・`managed-roles.md`・`limitations.md` は英語版もあります（表にリンクがあります）。ほかは日本語のみです。
 
 | 文書 | 内容 |
 |---|---|
-| [overview.md](docs/guide/overview.md) | できること・できないこと、構成、表示言語 |
+| [overview.md](docs/guide/overview.md)（[English](docs/guide/en/overview.md)） | できること・できないこと、構成、表示言語 |
 | [setup.md](docs/guide/setup.md)（[English](docs/guide/en/setup.md)） | 前提と、入手から動作確認までの手順 |
 | [access-control.md](docs/guide/access-control.md)（[English](docs/guide/en/access-control.md)） | 認証方式（Basic / Cognito）、管理者の権限、IP アドレス制限 |
 | [cross-account.md](docs/guide/cross-account.md)（[English](docs/guide/en/cross-account.md)） | 別アカウントのロールを管理するための準備 |
-| [managed-roles.md](docs/guide/managed-roles.md) | 管理対象のロール（タグ、登録、乖離を直す操作、削除） |
+| [managed-roles.md](docs/guide/managed-roles.md)（[English](docs/guide/en/managed-roles.md)） | 管理対象のロール（タグ、登録、乖離を直す操作、削除） |
 | [users.md](docs/guide/users.md) | ユーザプールの制約と、登録できるアカウントの許可リスト |
 | [operations.md](docs/guide/operations.md) | 新しい版への更新、SPA の反映、アンインストール |
-| [limitations.md](docs/guide/limitations.md) | Terraform の state の機微情報、そのほかの制約 |
+| [limitations.md](docs/guide/limitations.md)（[English](docs/guide/en/limitations.md)） | Terraform の state の機微情報、そのほかの制約 |
 
 ## 開発に加わる
 
-開発に加わる人は、リポジトリの `CONTRIBUTING.md` と `docs/development.md` を読んでください（Release の tarball には入っていません）。
+開発に加わる人は、リポジトリの `CONTRIBUTING.ja.md` と `docs/development.md` を読んでください（Release の tarball には入っていません）。
 
 ## 脆弱性の報告
 
-脆弱性は、公開の Issue ではなく GitHub の private vulnerability reporting で報告してください。手順と対象の範囲は [SECURITY.md](SECURITY.md) にあります。
+脆弱性は、公開の Issue ではなく GitHub の private vulnerability reporting で報告してください。手順と対象の範囲は [SECURITY.ja.md](SECURITY.ja.md) にあります。
 
 ## ライセンス
 
