@@ -27,7 +27,7 @@ A PR that brings a change that affects users (the behavior of features, screens,
 ## Publishing a Release (maintainers)
 
 1. Open and merge a PR that changes the heading `## 未リリース` in `CHANGELOG.md` to `## vX.Y.Z - YYYY-MM-DD`. Above it, leave an empty `## 未リリース` for the next version.
-2. Run the checks on the latest `main` ("When CI runs, and before a Release" in [docs/development.md](docs/development.md) (Japanese)).
+2. Run the checks on the latest `main` (the section "CI が走る時と、Release の前" (when CI runs, and before a Release) in [docs/development.md](docs/development.md) (Japanese)).
 3. Tag the latest `main` with `vX.Y.Z` and push the tag. `release.yml` builds and checks the tarball, and creates the Release with the section of `CHANGELOG.md` for that version at the top of the body. A version without that section, or with an empty one, fails the check and no Release is created (except a prerelease, which contains `-`).
 
 ## Updating the README
@@ -66,4 +66,4 @@ You can also check the text of an issue or PR before you post it, with `./.githu
 
 ## Development guide
 
-The directory layout, the commands, the testing policy, and the prerequisites of the integration tests are in [docs/development.md](docs/development.md) (Japanese). The configuration for developing with AI coding agents (Claude Code and GitHub Copilot CLI) is in the section "Agent configuration" of the same document.
+The directory layout, the commands, the testing policy, and the prerequisites of the integration tests are in [docs/development.md](docs/development.md) (Japanese). The configuration for developing with AI coding agents (Claude Code and GitHub Copilot CLI) is in the section "エージェントの設定" (agent configuration) of the same document.
