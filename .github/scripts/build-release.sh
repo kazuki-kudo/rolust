@@ -46,7 +46,8 @@ STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/$NAME"
 
-git ls-files -z -- infra cloudformation/target-roles.yaml .github/scripts/plan-guard.sh README.md README.ja.md LICENSE SECURITY.md CHANGELOG.md docs/guide \
+# SECURITY.ja.md は、README.ja.md が相対リンクで指すので入れる（Issue #283）。
+git ls-files -z -- infra cloudformation/target-roles.yaml .github/scripts/plan-guard.sh README.md README.ja.md LICENSE SECURITY.md SECURITY.ja.md CHANGELOG.md docs/guide \
   | tar --null -T - -cf - \
   | tar -xf - -C "$STAGE/$NAME"
 

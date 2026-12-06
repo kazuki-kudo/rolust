@@ -1,6 +1,6 @@
 # 開発者向けの手引き
 
-Rolust の開発に加わる人向けです。使う人向けの手順書は [docs/guide/](guide/README.md) にあります。貢献の流れは [CONTRIBUTING.md](../CONTRIBUTING.md) にあります。
+Rolust の開発に加わる人向けです。使う人向けの手順書は [docs/guide/](guide/README.md) にあります。貢献の流れは [CONTRIBUTING.ja.md](../CONTRIBUTING.ja.md)（英語版は `CONTRIBUTING.md`）にあります。
 
 ## ディレクトリ構成
 
@@ -49,7 +49,7 @@ CI（`.github/workflows/ci.yml`）と同じ検査は、**まとめて手元で�
 ```bash
 ./.github/scripts/plan-guard.test.sh                 # plan-guard の回帰テスト（jq が必要）
 ./.github/scripts/release.test.sh                    # Release の tarball を作る・検査するスクリプトの回帰テスト
-./.github/scripts/guide-parity.sh                    # 手順書の英語版（docs/guide/en/）と日本語版の、見出しの階層の列の一致
+./.github/scripts/guide-parity.sh                    # 英語版と日本語版の見出しの階層の列の一致（docs/guide/en/ と、ルートの *.ja.md。Issue #283）
 ./.github/scripts/guide-parity.test.sh               # その検査の回帰テスト
 ./.github/scripts/agent-rules-parity.sh              # 規則ファイル（.claude/rules/）と Copilot CLI の入口の対応（Issue #276）
 ./.github/scripts/agent-rules-parity.test.sh         # その検査の回帰テスト
@@ -70,7 +70,7 @@ git switch main && git pull --ff-only
 gh workflow run ci.yml --ref main             # または GitHub 上で。結果は gh run list --workflow ci.yml
 ```
 
-Release の流れ（`CHANGELOG.md` の見出しを版に改める PR → 検査 → タグ）は [CONTRIBUTING.md](../CONTRIBUTING.md) の「Release を出す（メンテナー）」にあります。タグを打つ前に、`CHANGELOG.md` にその版の節があることを確かめてください（無ければ `release.yml` の検査が落ちます）。手元では `./.github/scripts/changelog-section.sh vX.Y.Z` で取り出せます。
+Release の流れ（`CHANGELOG.md` の見出しを版に改める PR → 検査 → タグ）は [CONTRIBUTING.ja.md](../CONTRIBUTING.ja.md) の「Release を出す（メンテナー）」にあります。タグを打つ前に、`CHANGELOG.md` にその版の節があることを確かめてください（無ければ `release.yml` の検査が落ちます）。手元では `./.github/scripts/changelog-section.sh vX.Y.Z` で取り出せます。
 
 公開したリポジトリは Actions に利用上限が無いので、`push` のトリガを戻しました（Issue #252。`docs/design/ci-config.md` D-1）。
 
@@ -172,6 +172,6 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration
 | `docs/design/one-time-migrations.md` | 過去のデプロイを更新するときだけ要る、一度きりの移行手順 |
 | `packages/api/TABLE-DESIGN.md` | DynamoDB の状態テーブルと申請テーブルのキー設計とアクセスパターン |
 
-OSS 公開前に行ったセキュリティ点検の記録（観点・方法・発見・対処）は `docs/security-review.md` にあります。塞いである攻撃経路が列挙してあるので、認証・認可・IAM ポリシー・配信ヘッダに触れる変更の前に読んでください。脆弱性の報告窓口は `SECURITY.md` です。
+OSS 公開前に行ったセキュリティ点検の記録（観点・方法・発見・対処）は `docs/security-review.md` にあります。塞いである攻撃経路が列挙してあるので、認証・認可・IAM ポリシー・配信ヘッダに触れる変更の前に読んでください。脆弱性の報告窓口は `SECURITY.ja.md`（英語版は `SECURITY.md`）です。
 
 設計書と実装計画は `docs/superpowers/specs/` と `docs/superpowers/plans/` に置きます（案内は `docs/superpowers/README.md`）。2026-09-23 より前は AI-DLC で開発しており、その経緯は旧リポジトリの `aidlc/` に凍結してあります。この木には持ち越していません。

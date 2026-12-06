@@ -71,6 +71,7 @@ make_repo() {
     echo '# readme ja' > README.ja.md
     echo 'Apache License' > LICENSE
     echo '# security' > SECURITY.md
+    echo '# security ja' > SECURITY.ja.md
     printf '# 変更履歴\n\n## 未リリース\n\n### 変更\n- 次の版の変更\n\n## v1.2.3 - 2026-01-02\n\n### 変更\n- 変更 A\n\n### 更新時にやること\n- 作業 B\n\n## v1.2.2 - 2026-01-01\n\n### 変更\n- 古い変更\n' > CHANGELOG.md
     mkdir -p docs/guide/en docs/design
     echo '# guide' > docs/guide/README.md
@@ -78,6 +79,7 @@ make_repo() {
     echo "# setup en" > docs/guide/en/setup.md
     echo "# access-control en" > docs/guide/en/access-control.md
     echo "# cross-account en" > docs/guide/en/cross-account.md
+    for f in README overview limitations managed-roles; do echo "# $f en" > "docs/guide/en/$f.md"; done
     echo '# design' > docs/design/requirements.md
     printf '# agent instructions\n' > docs/tarball-agent-instructions.md
     printf 'infra/terraform.tfvars\ninfra/backend.hcl\ninfra/.terraform/\npackages/\n' > .gitignore
@@ -122,6 +124,9 @@ expect "第三者のライセンスの一覧が tarball に入っている" 0 ba
 expect "LICENSE が tarball に入っている" 0 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'rolust-v1.2.3/LICENSE\$'"
 # README が SECURITY.md を相対リンクで指すので、同梱しないと tarball 内で切れる（Issue #194）。
 expect "SECURITY.md が tarball に入っている" 0 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'rolust-v1.2.3/SECURITY.md\$'"
+# README.ja.md が SECURITY.ja.md を相対リンクで指す（Issue #283）。
+expect "SECURITY.ja.md が tarball に入っている" 0 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'rolust-v1.2.3/SECURITY.ja.md\$'"
+expect "英語の手順書 4 本（README・overview・limitations・managed-roles）が tarball に入っている" 0 bash -c "for f in README overview limitations managed-roles; do tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q \"docs/guide/en/\$f.md\\$\" || exit 1; done"
 expect "CHANGELOG.md が tarball に入っている" 0 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'rolust-v1.2.3/CHANGELOG.md\$'"
 # 利用者向けのエージェント指示書（Issue #262）。正本は docs/tarball-agent-instructions.md で、tarball の直下に
 # AGENTS.md（正本の複写）と CLAUDE.md（@AGENTS.md の 1 行）として入る。正本そのものは入らない。
@@ -205,6 +210,8 @@ expect "Lambda@Edge のバンドルに第三者のコードが入っていれば
 " >> packages/edge-auth/dist/index.js')"
 expect "LICENSE が無ければ落ちる" 1 "$CHECK" "$(repack nolicense 'rm LICENSE')"
 expect "SECURITY.md が無ければ落ちる" 1 "$CHECK" "$(repack nosecurity 'rm SECURITY.md')"
+expect "SECURITY.ja.md が無ければ落ちる" 1 "$CHECK" "$(repack nosecurityja 'rm SECURITY.ja.md')"
+expect "英語の手順書（docs/guide/en/managed-roles.md）が無ければ落ちる" 1 "$CHECK" "$(repack noguideenmr 'rm docs/guide/en/managed-roles.md')"
 expect "CHANGELOG.md が無ければ落ちる" 1 "$CHECK" "$(repack nochangelog 'rm CHANGELOG.md')"
 expect "CHANGELOG.md にそのタグの節が無ければ落ちる" 1 "$CHECK" "$(repack nosection "printf '# 変更履歴\n\n## v1.2.2 - 2026-01-01\n\n- x\n' > CHANGELOG.md")"
 expect "CHANGELOG.md のそのタグの節が空なら落ちる" 1 "$CHECK" "$(repack emptysection "printf '# 変更履歴\n\n## v1.2.3 - 2026-01-02\n\n## v1.2.2 - 2026-01-01\n\n- x\n' > CHANGELOG.md")"

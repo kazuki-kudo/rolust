@@ -60,13 +60,15 @@ FAIL=0
 ng() { echo "NG: $*" >&2; FAIL=1; }
 
 # 1. 必須のファイル
+# SECURITY.ja.md と手順書の英語版 4 本は Issue #283 で足した。
 REQUIRED=(
   infra/main.tf infra/.terraform.lock.hcl infra/terraform.tfvars.example infra/backend.hcl.example
   infra/bootstrap/main.tf
   .github/scripts/plan-guard.sh cloudformation/target-roles.yaml README.md README.ja.md LICENSE
-  SECURITY.md CHANGELOG.md AGENTS.md CLAUDE.md
+  SECURITY.md SECURITY.ja.md CHANGELOG.md AGENTS.md CLAUDE.md
   docs/guide/README.md docs/guide/setup.md
   docs/guide/en/setup.md docs/guide/en/access-control.md docs/guide/en/cross-account.md
+  docs/guide/en/README.md docs/guide/en/overview.md docs/guide/en/limitations.md docs/guide/en/managed-roles.md
   packages/api/dist/crud/index.js packages/api/dist/diff/index.js packages/api/dist/apply/index.js
   packages/edge-auth/dist/index.js packages/web/dist/index.html packages/web/dist/THIRD-PARTY-NOTICES.txt
 )

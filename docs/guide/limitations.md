@@ -1,5 +1,7 @@
 # 制約と既知の帰結（そのほか）
 
+[English](en/limitations.md) | **日本語**
+
 ## Terraform の state に機微情報が入る
 
 （Issue #266 により 2026-11-21 訂正: 訂正前は、Basic 認証の資格情報（SSM の SecureString）も state に入ると書き、「これは解消できません」としていた。資格情報は Terraform の管理から外したので、入らなくなった。入るのは API Gateway の API キーの値だけである。）

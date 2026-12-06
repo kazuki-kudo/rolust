@@ -1,65 +1,69 @@
-# Rolust への貢献
+# Contributing to Rolust
 
-Rolust への貢献を歓迎します。始める前に、この文書を読んでください。
+**English** | [日本語](CONTRIBUTING.ja.md)
 
-## 流れ
+Contributions to Rolust are welcome. Read this document before you start.
 
-1. **Issue から始める。** 不具合の報告、機能の提案、文書の訂正は、まず GitHub の Issue にします。実装は Issue を単位に進め、ブランチ名・コミットメッセージ・PR に Issue の番号を含めます。**脆弱性だけは Issue に書きません**——[SECURITY.md](SECURITY.md) の経路（GitHub の private vulnerability reporting）で報告してください。Issue には、不具合の報告と質問のテンプレートがあります。通常の不具合報告と質問には、気づいたときに返事をします。期限はお約束できません（[SECURITY.md](SECURITY.md) の応答期限は、脆弱性だけの約束です。Issue #252 により 2026-11-04 追記）。
-2. **ブランチを切る。** `main` から短命なブランチを切ります。`main` へ直接コミットしません。
-3. **テストを先に書く。** アプリケーションコード（`packages/`）は TDD で書きます。失敗するテストを先に書き、失敗を確かめてから実装します。Terraform・CI 設定・文書は、変更した層ごとに機械的な判定（`terraform validate`、grep など）で確かめます。方針は [docs/development.md](docs/development.md) にあります。
-4. **PR を出す前に検査を走らせる。** `./.github/scripts/ci-local.sh` が、CI の 7 ジョブと同じ検査を同じ版・同じ引数でまとめて走らせます（手元の Node と一致しない版は `SKIP` として出ます）。ジョブ単位・個別のコマンドは [docs/development.md](docs/development.md) にあります。
-5. **PR を出す。** 変更の意図と、確かめた方法を書きます。
+## Workflow
 
-## 設計の正本を更新する
+1. **Start from an issue.** Bug reports, feature proposals, and corrections to the documentation start as a GitHub issue. Work proceeds per issue, and the branch name, commit messages, and PR include the issue number. **Vulnerabilities are the only thing you do not write in an issue** — report them through the route in [SECURITY.md](SECURITY.md) (GitHub's private vulnerability reporting). There are issue templates for bug reports and questions. We reply to ordinary bug reports and questions when we notice them. We cannot promise a deadline (the response deadlines in [SECURITY.md](SECURITY.md) are a promise only for vulnerabilities. Added by Issue #252 on 2026-11-04). You can write issues and PRs in English or Japanese. We reply in the language you wrote in (Added by Issue #283 on 2026-12-06).
+2. **Create a branch.** Create a short-lived branch from `main`. Do not commit directly to `main`.
+3. **Write the tests first.** Application code (`packages/`) is written with TDD. Write a failing test first, confirm that it fails, and then implement. Terraform, CI settings, and documents are checked per changed layer with a mechanical check (`terraform validate`, grep, and so on). The policy is in [docs/development.md](docs/development.md) (Japanese).
+4. **Run the checks before opening a PR.** `./.github/scripts/ci-local.sh` runs the same checks as the 7 CI jobs, with the same versions and the same arguments (a version that does not match your local Node appears as `SKIP`). Running a single job and the individual commands are described in [docs/development.md](docs/development.md) (Japanese).
+5. **Open a PR.** Write the intent of the change and how you checked it.
 
-要件・画面設計・IAM ポリシーの設計は `docs/design/` が正本です。変更が設計に触れるときは、実装と同じ PR で正本を更新します。案内は `docs/design/README.md` にあります。
+## Updating the design source of truth
 
-## 変更履歴（CHANGELOG.md）を更新する
+The requirements, the screen design, and the IAM policy design have their source of truth in `docs/design/`. When a change touches the design, update the source of truth in the same PR as the implementation. The guide is in `docs/design/README.md` (Japanese).
 
-利用者に影響する変更（機能・画面・API の挙動、Terraform の変数や出力、更新のときの作業）を入れる PR は、実装と同じ PR で `CHANGELOG.md` の `## 未リリース` に追記します。テスト・CI・開発者向けの文書だけの変更は書きません（取り込んだ PR の一覧は、Release のノートが自動生成します）。
+## Updating the changelog (CHANGELOG.md)
 
-- `### 変更` に、利用者から見た変化を書きます。
-- `### 更新時にやること` は、**通常の更新手順（[docs/guide/operations.md](docs/guide/operations.md)）に加えて必要な作業があるときだけ**、`### 変更` の後に足します。例: 必須の変数が増えた、持ち越す値が変わった、ターゲット側のロール（`cloudformation/target-roles.yaml`）が変わった。作業が無い版には書きません（この節が無い版は、通常の手順だけで更新できると読まれます）。
-- 日本語のみです（英訳は持ちません）。
+A PR that brings a change that affects users (the behavior of features, screens, or the API; Terraform variables or outputs; work needed when updating) adds an entry under `## 未リリース` (unreleased) in `CHANGELOG.md`, in the same PR as the implementation. Changes only to tests, CI, or developer documents are not written there (the list of merged PRs is generated automatically in the Release notes).
 
-## Release を出す（メンテナー）
+- Under `### 変更` (changes), write the change as users see it.
+- Add `### 更新時にやること` (what to do when updating) after `### 変更` **only when work is needed in addition to the normal update steps ([docs/guide/operations.md](docs/guide/operations.md) (Japanese))**. Examples: a required variable was added, a value to carry over changed, the roles on the target side (`cloudformation/target-roles.yaml`) changed. Do not write it for a version that needs no such work (a version without this section is read as one that can be updated with the normal steps only).
+- It is Japanese only (there is no English translation). If you contribute in English, the maintainer writes the entry. Describe the impact on users in English in your PR (Added by Issue #283 on 2026-12-06).
 
-1. `CHANGELOG.md` の `## 未リリース` の見出しを `## vX.Y.Z - YYYY-MM-DD` に改める PR を出して merge します。上には、次の版のための空の `## 未リリース` を残します。
-2. `main` の最新で検査を走らせます（[docs/development.md](docs/development.md) の「CI が走る時と、Release の前」）。
-3. `main` の最新に `vX.Y.Z` のタグを打って push します。`release.yml` が tarball を作って検査し、`CHANGELOG.md` のその版の節を本文の先頭に置いて Release を作ります。節が無い、または空の版は、検査で落ちて Release が作られません（`-` を含む prerelease は除く）。
+## Publishing a Release (maintainers)
 
-## README を更新する
+1. Open and merge a PR that changes the heading `## 未リリース` in `CHANGELOG.md` to `## vX.Y.Z - YYYY-MM-DD`. Above it, leave an empty `## 未リリース` for the next version.
+2. Run the checks on the latest `main` (the section "CI が走る時と、Release の前" (when CI runs, and before a Release) in [docs/development.md](docs/development.md) (Japanese)).
+3. Tag the latest `main` with `vX.Y.Z` and push the tag. `release.yml` builds and checks the tarball, and creates the Release with the section of `CHANGELOG.md` for that version at the top of the body. A version without that section, or with an empty one, fails the check and no Release is created (except a prerelease, which contains `-`).
 
-README は英語（`README.md`）と日本語（`README.ja.md`）の 2 本です。**日本語を正本**とし、英語は日本語から訳します。
+## Updating the README
 
-- README を変える PR は、2 本を同じ PR で更新します。片方だけを直しません。
-- 見出しの構造・順序と、リンクを 1 対 1 に揃えます。図（Mermaid）も同じ構造で、ラベルだけを言語に合わせます。
-- README は短い案内に保ちます。詳細は `docs/guide/` に書き、README には入れません。
-- `docs/guide/` は日本語が正本です。英語版を持つのは `setup.md`・`access-control.md`・`cross-account.md` の 3 本だけで、`docs/guide/en/` に置きます。ほかの手順書は日本語のみです（英訳は持ちません）。
+There are two READMEs: English (`README.md`) and Japanese (`README.ja.md`). **The Japanese one is the source of truth**, and the English one is translated from it.
 
-## 手順書の英語版を更新する
+- A PR that changes the README updates both in the same PR. Do not fix only one of them.
+- Keep the structure and order of the headings, and the links, one to one. The diagrams (Mermaid) also keep the same structure; only the labels follow the language.
+- Keep the README a short introduction. Details go in `docs/guide/`, not in the README.
+- `docs/guide/` has its source of truth in Japanese. The guides with an English version are the 7 files `README.md`, `overview.md`, `setup.md`, `access-control.md`, `cross-account.md`, `managed-roles.md`, and `limitations.md`, placed in `docs/guide/en/`. The other guides are Japanese only (there is no English translation. Corrected by Issue #283 on 2026-12-06: before the correction, there were 3 files, `setup.md`, `access-control.md`, and `cross-account.md`).
 
-`docs/guide/setup.md`・`docs/guide/access-control.md`・`docs/guide/cross-account.md` のどれかを変える PR は、日本語を先に直し、同じ PR で `docs/guide/en/` の同名のファイルを更新します。見出しの階層の列（`#` の数を出現順に並べたもの）が日本語版と一致していることを、`./.github/scripts/guide-parity.sh` で確かめます（CI の `release-artifacts` ジョブも検査します。コードブロックの中の `#` 行は見出しに数えません）。英訳していないページへのリンクは日本語版に向け、リンクの後に「 (Japanese)」を添えます。
+## Updating the English versions of the guides
 
-## 実値を書かない
+A PR that changes any of the guides with an English version (the 7 files above. Corrected by Issue #283 on 2026-12-06: before the correction, the 3 files `setup.md`, `access-control.md`, and `cross-account.md`) fixes the Japanese version first, and updates the file with the same name in `docs/guide/en/` in the same PR. Check with `./.github/scripts/guide-parity.sh` that the sequence of heading levels (the number of `#` in order of appearance) matches the Japanese version (the CI job `release-artifacts` also checks it. `#` lines inside code blocks are not counted as headings). Links to pages that are not translated point to the Japanese version, followed by " (Japanese)".
 
-AWS のアカウント ID、CloudFront の DNS 名、自宅や会社の IP アドレス、会社のドメイン、個人のメールアドレスは、コード・文書・コミットメッセージ・Issue・PR・コメントのどれにも書きません。例には次の形を使います。
+`CONTRIBUTING.md` and `SECURITY.md` take the same form as the README: the Japanese sources of truth are `CONTRIBUTING.ja.md` and `SECURITY.ja.md`, and the English versions keep the current names. A PR that changes them updates both in the same PR. `guide-parity.sh` also compares each `*.ja.md` at the top of the repository (including the README) with its English version. The issue templates (`.github/ISSUE_TEMPLATE/`) carry English and Japanese side by side in a single file (Added by Issue #283 on 2026-12-06).
 
-| 対象 | 書く形 |
+## Do not write real values
+
+Do not write AWS account IDs, CloudFront DNS names, home or company IP addresses, company domains, or personal email addresses in code, documents, commit messages, issues, PRs, or comments. Use the following forms in examples.
+
+| Target | Form to write |
 |---|---|
-| AWS アカウント ID | `<ACCOUNT_ID>`、`111122223333`、`123456789012` |
-| CloudFront の DNS 名 | `dXXXXXXXXXXXXX.cloudfront.net` |
-| IP アドレス | `203.0.113.x`（RFC 5737 の範囲） |
-| メールアドレス | `user@example.com`（`example.com`・`example.org`・`example.net`） |
+| AWS account ID | `<ACCOUNT_ID>`, `111122223333`, `123456789012` |
+| CloudFront DNS name | `dXXXXXXXXXXXXX.cloudfront.net` |
+| IP address | `203.0.113.x` (the RFC 5737 ranges) |
+| Email address | `user@example.com` (`example.com`, `example.org`, `example.net`) |
 
-検査は `.github/scripts/protected-values-guard.sh` が行います（gitleaks 8.30.1 が必要です）。clone したら、コミットメッセージの検査のために、一度だけ次を実行してください。
+The check is done by `.github/scripts/protected-values-guard.sh` (it needs gitleaks 8.30.1). After you clone, run the following once to enable the check of commit messages.
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-Issue や PR に本文を投稿する前にも、`./.github/scripts/protected-values-guard.sh text <ファイル>` で検査できます。
+You can also check the text of an issue or PR before you post it, with `./.github/scripts/protected-values-guard.sh text <file>`.
 
-## 開発の手引き
+## Development guide
 
-ディレクトリ構成、コマンド、テストの方針、統合テストの前提は [docs/development.md](docs/development.md) にあります。AI コーディングエージェント（Claude Code・GitHub Copilot CLI）で開発するときの設定の構成は、同じ文書の「エージェントの設定」にあります。
+The directory layout, the commands, the testing policy, and the prerequisites of the integration tests are in [docs/development.md](docs/development.md) (Japanese). The configuration for developing with AI coding agents (Claude Code and GitHub Copilot CLI) is in the section "エージェントの設定" (agent configuration) of the same document.

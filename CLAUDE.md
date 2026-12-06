@@ -1,6 +1,6 @@
 # Rolust
 
-AWS IAM ロールの信頼ポリシー（`AssumeRolePolicyDocument`）を、申請と差分確認を経て保全方式で反映する管理ツール。利用者向けの説明・セットアップ・制約は `docs/guide/`、開発者向けは `docs/development.md` と `CONTRIBUTING.md` にある。`README.md`（英語）と `README.ja.md`（日本語）は入口の案内である。
+AWS IAM ロールの信頼ポリシー（`AssumeRolePolicyDocument`）を、申請と差分確認を経て保全方式で反映する管理ツール。利用者向けの説明・セットアップ・制約は `docs/guide/`、開発者向けは `docs/development.md` と `CONTRIBUTING.ja.md`（英語版は `CONTRIBUTING.md`）にある。`README.md`（英語）と `README.ja.md`（日本語）は入口の案内である。
 
 > **旧番号の読み方**（Issue #182 により 2026-11-04 追記）: この木は、旧リポジトリ（`rolust-legacy`、非公開）の main から履歴を持ち越さずに作った。**Issue・PR の番号が #251 以下のものは、旧リポジトリのものである**（以下の「Issue #121」などの来歴を含む）。この木の新しい番号は #252 から始まる。新しい Issue・PR・コミットで旧番号を引くときは「旧 #N」と書く。旧リポジトリの Issue は `gh issue view N --repo kazuki-kudo/rolust-legacy` で引く（N ≤ 251 を `--repo kazuki-kudo/rolust` で引くと、存在しないか別物に当たる）。`aidlc/` と旧 plan・旧コミットの SHA も旧リポジトリのもの。
 
@@ -17,9 +17,9 @@ AWS IAM ロールの信頼ポリシー（`AssumeRolePolicyDocument`）を、申�
 - `.github/workflows/` — `ci.yml`（lint・型・テスト・Terraform 検証・CFN 検証・trivy・gitleaks・npm audit）と `release.yml`（タグ `v*` で tarball を作って Release に添付する。本文は `CHANGELOG.md` のその版の節を先頭に、自動生成のノートを後ろに置く。AWS の資格情報を持たない。Issue #92・#240）。公開リポジトリは Actions のログが外から読めるので、AWS の資格情報を使うワークフロー（CD）を持たない。plan と plan-guard は手元で走らせる（`docs/design/cd-config.md` D-8。Issue #181）
 - `.gitleaks-protected.toml`・`.github/scripts/protected-values-guard.sh`・`.githooks/` — 保護値（アカウント ID など）の混入検査。規約は「保護値」の節（Issue #177）
 - `docs/design/` — 設計の正本（要件・画面設計・IAM ポリシー設計・CI/CD）。案内は `docs/design/README.md`
-- `docs/guide/` — 利用者向けの手順書（概要・セットアップ・認証・クロスアカウント・管理対象ロール・ユーザプール・運用・制約）。Release の tarball に同梱される。`docs/guide/en/` はセットアップ・認証・クロスアカウントの英語版（Issue #205・#245）
+- `docs/guide/` — 利用者向けの手順書（概要・セットアップ・認証・クロスアカウント・管理対象ロール・ユーザプール・運用・制約）。Release の tarball に同梱される。`docs/guide/en/` は案内・概要・セットアップ・認証・クロスアカウント・管理対象ロール・制約の英語版（Issue #205・#245・#283）
 - `docs/tarball-agent-instructions.md` — 利用者の AI コーディングエージェント向けの指示書の正本（日本語のみ）。`build-release.sh` が tarball の直下に `AGENTS.md`（複写）と `CLAUDE.md`（`@AGENTS.md` の 1 行）として入れる。このリポジトリ直下の `CLAUDE.md`（開発者向け）は tarball に入らない（Issue #262）
-- `docs/development.md`・`CONTRIBUTING.md` — 開発者向けの手引きと、貢献の流れ
+- `docs/development.md`・`CONTRIBUTING.ja.md` — 開発者向けの手引きと、貢献の流れ（`CONTRIBUTING.md` はその英語版。`SECURITY.ja.md` と英語版の `SECURITY.md` も同じ形。Issue #283 により 2026-12-06 訂正）
 - `CHANGELOG.md` — 版ごとの、利用者に影響する変更と「更新時にやること」。tarball に同梱し、Release の本文の先頭にも使う（Issue #240）
 
 ## コマンド
@@ -34,7 +34,7 @@ npm run dev --workspace @rolust/web
 source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration   # 実 IAM を書き換えて復元する統合テスト（環境変数は必須。雛形は .local/rolust.env.example）
 ./.github/scripts/plan-guard.test.sh                                 # plan-guard の回帰テスト（jq が必要）
 ./.github/scripts/release.test.sh                                    # Release の tarball を作る・検査するスクリプトの回帰テスト
-./.github/scripts/guide-parity.sh                                    # 手順書の英語版（docs/guide/en/）と日本語版の、見出しの階層の列の一致（Issue #205）
+./.github/scripts/guide-parity.sh                                    # 英語版と日本語版の見出しの階層の列の一致（docs/guide/en/ と、ルートの *.ja.md。Issue #205・#283）
 ./.github/scripts/guide-parity.test.sh                               # その検査の回帰テスト
 ./.github/scripts/agent-rules-parity.sh                              # 規則ファイル（.claude/rules/）と Copilot CLI の入口の対応（paths と applyTo の一致など。Issue #276）
 ./.github/scripts/agent-rules-parity.test.sh                         # その検査の回帰テスト
@@ -54,8 +54,8 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration   # �
 - spec は `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`、plan は `docs/superpowers/plans/YYYY-MM-DD-<feature>.md` に置く。
 - ブランチ: 現在のチェックアウト上でフィーチャーブランチを切り、worktree は既定では使わない（Windows では worktree ごとに `npm install` が要るため）。並行作業が要るときだけ `.worktrees/` を使う。1 つのチェックアウトで同時に動かすエージェント（Claude Code・Copilot CLI）は 1 つにする。ブランチと作業ツリーを取り合うため（Issue #275）。
 - trunk-based で進める。`main` から短命なブランチを切り、PR を GitHub で merge コミットにより取り込む（`main` の first-parent の履歴では 1 PR が 1 つの merge コミットになり、ブランチのコミットも残る）。`finishing-a-development-branch` では「push して PR」を選び、`main` へのローカル merge はしない。
-- README は日本語（`README.ja.md`）を正本とし、英語（`README.md`）は日本語から訳す。README を変える PR は 2 本を同じ PR で更新し、見出しの構造・順序とリンクを 1 対 1 に揃える。`docs/guide/` は日本語が正本で、`setup.md`・`access-control.md`・`cross-account.md` だけ `docs/guide/en/` に英語版を持つ。この 3 本を変える PR は日本語版と英語版を同じ PR で更新し、見出しの階層の列の一致を `guide-parity.sh` が検査する。ほかの手順書は日本語のみで、英訳しない（Issue #205 により 2026-11-03 訂正: 訂正前は `docs/guide/` 全体を日本語のみとしていた。Issue #245 により 2026-11-03 追記: `cross-account.md` を足して 3 本にした。Issue #179。`CONTRIBUTING.md` の「README を更新する」）。
-- 利用者に影響する変更（機能・画面・API の挙動、Terraform の変数や出力、更新のときの作業）は、同じ PR で `CHANGELOG.md` の `## 未リリース` に追記する。`### 更新時にやること` は、通常の更新手順（`docs/guide/operations.md`）に加えて必要な作業があるときだけ書く。タグを打つ前に、見出しを `## vX.Y.Z - 日付` に改める PR を merge する（`CONTRIBUTING.md` の「Release を出す」。Issue #240）。
+- README は日本語（`README.ja.md`）を正本とし、英語（`README.md`）は日本語から訳す。README を変える PR は 2 本を同じ PR で更新し、見出しの構造・順序とリンクを 1 対 1 に揃える。`docs/guide/` は日本語が正本で、`README.md`・`overview.md`・`setup.md`・`access-control.md`・`cross-account.md`・`managed-roles.md`・`limitations.md` の 7 本が `docs/guide/en/` に英語版を持つ。この 7 本を変える PR は日本語版と英語版を同じ PR で更新し、見出しの階層の列の一致を `guide-parity.sh` が検査する。ほかの手順書は日本語のみで、英訳しない（Issue #205 により 2026-11-03 訂正: 訂正前は `docs/guide/` 全体を日本語のみとしていた。Issue #245 により 2026-11-03 追記: `cross-account.md` を足して 3 本にした。Issue #283 により 2026-12-06 訂正: `README.md`・`overview.md`・`managed-roles.md`・`limitations.md` を足して 7 本にした。Issue #179。`CONTRIBUTING.ja.md` の「README を更新する」）。`CONTRIBUTING`・`SECURITY` も README と同じ形で、日本語の正本は `CONTRIBUTING.ja.md`・`SECURITY.ja.md`、英語版は `CONTRIBUTING.md`・`SECURITY.md`。`guide-parity.sh` はリポジトリ直下の `*.ja.md` と英語版の組も比べる。Issue テンプレートは 1 本の中で英語と日本語を併記する。Issue・PR・脆弱性の報告は日本語でも英語でも受け付け、書かれた言語で返事をする（Issue #283 により 2026-12-06 追記）。
+- 利用者に影響する変更（機能・画面・API の挙動、Terraform の変数や出力、更新のときの作業）は、同じ PR で `CHANGELOG.md` の `## 未リリース` に追記する。`### 更新時にやること` は、通常の更新手順（`docs/guide/operations.md`）に加えて必要な作業があるときだけ書く。タグを打つ前に、見出しを `## vX.Y.Z - 日付` に改める PR を merge する（`CONTRIBUTING.ja.md` の「Release を出す」。Issue #240。Issue #283 により 2026-12-06 訂正: 訂正前は `CONTRIBUTING.md`）。
 - plan の実行方式（subagent-driven か inline か）は plan の承認時に選ぶ。
 - デプロイは Superpowers の工程に無い。terraform apply を伴う Issue は、plan の最終タスクに `docs/guide/operations.md` の手順による反映（CD は持たず、反映しない。`docs/design/cd-config.md` D-7・D-8）と、その実測を含める。
 
