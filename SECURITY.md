@@ -1,60 +1,64 @@
-# セキュリティ
+# Security
 
-Rolust は AWS IAM ロールの信頼ポリシーを書き換えるツールです。脆弱性の影響が、利用者の AWS アカウントの権限そのものに及びえます。報告してくださる方に感謝します。
+**English** | [日本語](SECURITY.ja.md)
 
-## 対象
+Rolust is a tool that rewrites the trust policies of AWS IAM roles. The impact of a vulnerability can reach the permissions of the user's AWS account itself. We are grateful to anyone who reports one.
 
-| 対象 | 扱い |
+## Scope
+
+| Target | Handling |
 |---|---|
-| `main` と最新の Release | 修正します |
-| それ以前の Release | 修正しません（最新の Release へ更新してください） |
+| `main` and the latest Release | We fix it |
+| Earlier Releases | We do not fix it (update to the latest Release) |
 
-Rolust は単一のリポジトリから各利用者が自分の AWS アカウントへデプロイするツールです。開発者が運用するサービスはありません。したがって修正は新しい Release として出し、反映は各利用者が [docs/guide/operations.md](docs/guide/operations.md) の手順で行います。
+Rolust is a tool that each user deploys from a single repository into their own AWS account. There is no service operated by the developers. Fixes are therefore published as a new Release, and each user applies it by following the steps in [docs/guide/operations.md](docs/guide/operations.md) (Japanese).
 
-## 報告の方法
+## How to report
 
-**公開の Issue や PR には書かないでください。** GitHub の private vulnerability reporting を使ってください。
+**Do not write it in a public issue or PR.** Use GitHub's private vulnerability reporting.
 
-1. リポジトリの **Security** タブを開く
-2. **Report a vulnerability** を押す
-3. 下の「書いてほしいこと」を添えて送る
+You can write your report in English or Japanese. We reply in the language you wrote in. (Added by Issue #283 on 2026-12-06)
 
-このリポジトリは Issue と PR が誰からも読めます。再現手順を公開の場に書くと、修正が出る前に悪用されえます。
+1. Open the **Security** tab of the repository
+2. Press **Report a vulnerability**
+3. Send it with the information listed in "What to include" below
 
-### 書いてほしいこと
+Anyone can read the issues and PRs of this repository. If the steps to reproduce are written in a public place, they can be exploited before a fix is released.
 
-- 影響（何ができてしまうか。権限の昇格、他人の信頼ポリシーの書き換え、認証の回避など）
-- 再現の手順と、必要なら最小の再現コード
-- 対象の版（Release のタグ、または `main` のコミット）
-- 影響すると思われる構成（`auth_mode` が `basic` か `cognito` か、IP 許可リストの有無など）
+### What to include
 
-### 書かないでほしいこと
+- The impact (what can be done: privilege escalation, rewriting someone else's trust policy, bypassing authentication, and so on)
+- The steps to reproduce, and if needed, a minimal reproduction
+- The affected version (a Release tag, or a commit on `main`)
+- The configuration you think is affected (whether `auth_mode` is `basic` or `cognito`, whether there is an IP allow list, and so on)
 
-報告に次の実値を含めないでください。影響の説明には要りません。
+### What not to include
 
-- AWS アカウント ID、CloudFront の DNS 名、IP アドレス、メールアドレス
-- AWS の資格情報、Basic 認証の資格情報、ID トークンやリフレッシュトークンの実物
+Do not include the following real values in the report. They are not needed to explain the impact.
 
-必要なら `<ACCOUNT_ID>`・`dXXXXXXXXXXXXX.cloudfront.net`・`203.0.113.x` のような形に置き換えてください。資格情報が漏れている報告の場合は、値そのものではなく「どこに」「何の種類が」あるかを書いてください。
+- AWS account IDs, CloudFront DNS names, IP addresses, email addresses
+- AWS credentials, Basic authentication credentials, actual ID tokens or refresh tokens
 
-## 応答
+If needed, replace them with forms such as `<ACCOUNT_ID>`, `dXXXXXXXXXXXXX.cloudfront.net`, and `203.0.113.x`. If you are reporting leaked credentials, write "where" and "what kind" they are, not the values themselves.
 
-- 受領の連絡: 7 日以内
-- 影響の評価と対応の方針の連絡: 30 日以内
+## Response
 
-Rolust は個人が業務の合間に開発しています。商用の保守契約ではなく、これより遅れることがあります。
+- Acknowledgement of receipt: within 7 days
+- Assessment of the impact and the plan for a response: within 30 days
 
-修正を出すまで公開を控えてくださるようお願いします。修正した版を出したあと、報告者の希望に応じて Release のノートに謝辞を載せます（名乗りたくない場合はその旨を書いてください）。報奨金の制度はありません。
+Rolust is developed by an individual in the spare time left by their job. This is not a commercial maintenance contract, and responses may take longer than this.
 
-## 対象にならないもの
+Please hold off on disclosure until a fix is released. After we release a fixed version, we will credit the reporter in the Release notes if they wish (if you do not want to be named, say so). There is no bounty program.
 
-次は仕様であり、脆弱性としては扱いません。根拠は [docs/guide/access-control.md](docs/guide/access-control.md) と [docs/guide/limitations.md](docs/guide/limitations.md) にあります。
+## Out of scope
 
-- **IP 許可リストの既定が全開放であること** — デプロイする人が絞る設定です。
-- **Basic 認証に総当たりへの対策が無いこと** — レート制限・ロックアウトを持ちません。`docs/guide/access-control.md` に明記しています。
-- **ID トークンを失効させられないこと** — 署名の検証だけで判定するため、ログアウトしても有効期限までは通ります。
-- **Terraform の state に機微情報が入ること** — `docs/guide/limitations.md` に明記しています。
-- **Rolust の外から IAM を変更できること** — Rolust は AWS の権限を代替せず、乖離の検出までを担います。
-- **WAF や監視を持たないこと** — 範囲外と決めています。
+The following are by design and are not treated as vulnerabilities. The reasons are in [docs/guide/en/access-control.md](docs/guide/en/access-control.md) and [docs/guide/en/limitations.md](docs/guide/en/limitations.md).
 
-これらの既定や方針そのものを変えるべきだという提案は歓迎します。公開の Issue に書いてください。
+- **The IP allow list is fully open by default** — it is a setting that the person who deploys narrows down.
+- **Basic authentication has no protection against brute force** — there is no rate limiting or lockout. This is stated in `docs/guide/en/access-control.md`.
+- **ID tokens cannot be revoked** — they are judged only by verifying the signature, so they are accepted until they expire, even after signing out.
+- **The Terraform state contains sensitive data** — this is stated in `docs/guide/en/limitations.md`.
+- **IAM can be changed from outside Rolust** — Rolust does not replace AWS permissions; its role ends at detecting drift.
+- **There is no WAF or monitoring** — we decided these are out of scope.
+
+Proposals to change these defaults or policies themselves are welcome. Write them in a public issue.
