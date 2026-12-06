@@ -111,8 +111,35 @@ expect "情報文字列つきの行はフェンスを閉じない" 0 "$SCRIPT" "
   '# 題\n\n```bash\n```bash\n# コメント\n```\n\n## 一\n' \
   '# Title\n\n```bash\n```bash\n```\n\n## One\n')"
 
+# 作業用のルートを作る（Issue #283）。<名前>-root/ に X.ja.md（日本語版）と X.md（英語版）を置き、
+# 空の guide/ を作る。英語版の本文が空なら X.md を置かない。作ったルートを出す。
+#   mkroot <名前> <日本語版の本文> <英語版の本文>
+mkroot() {
+  local d="$TMP/$1-root"
+  rm -rf "$d"
+  mkdir -p "$d/guide"
+  printf '%b' "$2" > "$d/X.ja.md"
+  if [[ -n "${3-}" ]]; then printf '%b' "$3" > "$d/X.md"; fi
+  echo "$d"
+}
+
+echo "== ルートの *.ja.md の組（Issue #283）=="
+d="$(mkroot rsame "$JA" "$EN_SAME")"
+expect "ルートの組の階層の列が同じなら通る" 0 "$SCRIPT" "$d/guide" "$d"
+d="$(mkroot rfewer "$JA" '# Title\n\n## One\n')"
+expect "ルートの組の節が足りなければ落ちる" 1 "$SCRIPT" "$d/guide" "$d"
+d="$(mkroot rnoen "$JA" '')"
+expect "ルートの英語版が無ければ落ちる" 1 "$SCRIPT" "$d/guide" "$d"
+d="$(mkroot rsolo "$JA" "$EN_SAME")"; printf '# 変更履歴\n\n## a\n' > "$d/CHANGELOG.md"
+expect "対の無いルートの .md（CHANGELOG など）は見ない" 0 "$SCRIPT" "$d/guide" "$d"
+d="$(mkroot rnamed "$JA" '# Title\n')"
+expect "ルートの食い違いは日本語版のファイル名を出す" 0 bash -c "'$SCRIPT' '$d/guide' '$d' 2>&1 | grep -q 'NG: X.ja.md'"
+d="$(mkroot ronlyguide "$JA" '# Title\n')"
+expect "GUIDE_DIR だけを渡したらルートの組は見ない" 0 "$SCRIPT" "$d/guide"
+
 echo "== 使い方の誤り =="
 expect "GUIDE_DIR が無ければ終了コード 2" 2 "$SCRIPT" "$TMP/does-not-exist"
+expect "ROOT_DIR が無ければ終了コード 2" 2 "$SCRIPT" "$(mk same2 "$JA" "$EN_SAME")" "$TMP/no-such-root"
 
 echo
 echo "結果: PASS=$PASS FAIL=$FAIL"

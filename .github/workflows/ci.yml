@@ -216,7 +216,7 @@ jobs:
   # release.test.sh は、Release を作る前の関門（check-release.sh）の回帰テストである。
   # どちらも AWS 資格情報を要さない（Issue #92）。
   release-artifacts:
-    name: ターゲット側ロールのテンプレート・Release のスクリプト・手順書の英語版の整合
+    name: ターゲット側ロールのテンプレート・Release のスクリプト・英語版の文書の整合
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -238,7 +238,8 @@ jobs:
         run: ./.github/scripts/guide-parity.test.sh
 
       # 手順書の英語版（docs/guide/en/）は、日本語版と見出しの階層の列が一致していること（Issue #205）。
-      - name: 手順書の英語版と日本語版の見出しの整合
+      # Issue #283 によりルートの *.ja.md（README・CONTRIBUTING・SECURITY）と英語版の組も比べる。
+      - name: 英語版と日本語版の見出しの整合（手順書・ルートの *.ja.md）
         run: ./.github/scripts/guide-parity.sh
 
       # 規則ファイル（.claude/rules/）と Copilot CLI の入口（.github/instructions/・copilot-instructions.md）の対応。
