@@ -16,7 +16,17 @@ Rolust は、AWS IAM ロールの**信頼ポリシー**を、申請と差分の�
 IAM ユーザと IAM ロールの割り当てを表（マトリクス）で編集し、差分を確認してから、信頼ポリシーに反映します。
 
 - **マトリクスで編集:** IAM ユーザ × IAM ロールの表にチェックを入れて、割り当てを決めます。この時点では AWS に何も書き込みません。
+
+  ![ロール一覧画面で IAM ユーザと IAM ロールの割り当てを編集する](https://raw.githubusercontent.com/kazuki-kudo/rolust/main/docs/images/rolust-roles-en.png)
+
 - **申請と差分の確認:** 追加・削除されるプリンシパルを反映の前に確認します。Rolust の管理外のプリンシパルには警告が出ます。
+
+  ![申請前に信頼ポリシーの差分を確認する画面](https://raw.githubusercontent.com/kazuki-kudo/rolust/main/docs/images/rolust-diff-en.png)
+
+  [![クリックして再生: 申請の作成から差分確認、反映までのデモ](https://raw.githubusercontent.com/kazuki-kudo/rolust/main/docs/images/rolust-demo-en-preview.png)](https://raw.githubusercontent.com/kazuki-kudo/rolust/main/docs/images/rolust-demo-en.gif)
+
+  [▶ デモを再生](https://raw.githubusercontent.com/kazuki-kudo/rolust/main/docs/images/rolust-demo-en.gif)
+
 - **管理外は残して反映:** 反映を指示するまで、信頼ポリシーは変わりません。反映の成否はロールごとに表示され、失敗した申請は再反映できます。
 - **別アカウントのロール:** 別の AWS アカウントのロールも、同じ画面で扱えます。相手側には、同梱の CloudFormation テンプレートでロールを 2 つ作ります。
 - **乖離の確認と修復:** Rolust の外から信頼ポリシーが変えられていないかを確認し、どちらを正とするかを選んで直せます。

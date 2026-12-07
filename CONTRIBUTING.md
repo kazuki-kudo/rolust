@@ -39,6 +39,10 @@ There are two READMEs: English (`README.md`) and Japanese (`README.ja.md`). **Th
 - Keep the README a short introduction. Details go in `docs/guide/`, not in the README.
 - `docs/guide/` has its source of truth in Japanese. The guides with an English version are the 7 files `README.md`, `overview.md`, `setup.md`, `access-control.md`, `cross-account.md`, `managed-roles.md`, and `limitations.md`, placed in `docs/guide/en/`. The other guides are Japanese only (there is no English translation. Corrected by Issue #283 on 2026-12-06: before the correction, there were 3 files, `setup.md`, `access-control.md`, and `cross-account.md`).
 
+### README screenshots and GIFs
+
+For new README media, use dummy data only and do not connect to a production environment. Keep browser chrome such as the address bar, developer tools, notifications, and the cursor outside the capture. Before publishing or updating media, inspect each still image in full and every GIF frame for all protected-value categories in [Do not write real values](#do-not-write-real-values); replace real values with safe forms, following any owner-approved substitution for supplied media, and preserve other intentional dummy content. Put the files in `docs/images/` and reference the same GitHub file URLs from both READMEs. Do not include the media in Release tarballs. (Added by Issue #284 on 2026-12-06.)
+
 ## Updating the English versions of the guides
 
 A PR that changes any of the guides with an English version (the 7 files above. Corrected by Issue #283 on 2026-12-06: before the correction, the 3 files `setup.md`, `access-control.md`, and `cross-account.md`) fixes the Japanese version first, and updates the file with the same name in `docs/guide/en/` in the same PR. Check with `./.github/scripts/guide-parity.sh` that the sequence of heading levels (the number of `#` in order of appearance) matches the Japanese version (the CI job `release-artifacts` also checks it. `#` lines inside code blocks are not counted as headings). Links to pages that are not translated point to the Japanese version, followed by " (Japanese)".
