@@ -39,6 +39,10 @@ README は英語（`README.md`）と日本語（`README.ja.md`）の 2 本です
 - README は短い案内に保ちます。詳細は `docs/guide/` に書き、README には入れません。
 - `docs/guide/` は日本語が正本です。英語版を持つのは `README.md`・`overview.md`・`setup.md`・`access-control.md`・`cross-account.md`・`managed-roles.md`・`limitations.md` の 7 本で、`docs/guide/en/` に置きます。ほかの手順書は日本語のみです（英訳は持ちません。Issue #283 により 2026-12-06 訂正: 訂正前は `setup.md`・`access-control.md`・`cross-account.md` の 3 本だった）。
 
+### README のスクリーンショットと GIF
+
+README 用の新しい画面素材を撮影するときは、ダミーデータだけを使い、本番環境には接続しません。アドレスバーなどのブラウザ chrome、開発者ツール、通知、カーソルは撮影範囲から外します。素材の追加・更新前に、静止画は全体を、GIF は全フレームを確認し、「実値を書かない」にある保護値の全種類（AWS アカウント ID、CloudFront の DNS 名、IP アドレス、会社ドメイン、個人メールアドレス）が含まれていないか調べます。実値があれば安全な形に置き換えます。依頼者から提供された素材は、置換値の指定がある場合はそれに従い、ほかの意図的なダミー表示は変更しません。画像は `docs/images/` に置き、両 README から同じ GitHub のファイル URL で参照します。画像は Release tarball に含めません。（Issue #284 により 2026-12-06 追記）
+
 ## 手順書の英語版を更新する
 
 英語版を持つ手順書（上の 7 本。Issue #283 により 2026-12-06 訂正: 訂正前は `setup.md`・`access-control.md`・`cross-account.md` の 3 本）のどれかを変える PR は、日本語を先に直し、同じ PR で `docs/guide/en/` の同名のファイルを更新します。見出しの階層の列（`#` の数を出現順に並べたもの）が日本語版と一致していることを、`./.github/scripts/guide-parity.sh` で確かめます（CI の `release-artifacts` ジョブも検査します。コードブロックの中の `#` 行は見出しに数えません）。英訳していないページへのリンクは日本語版に向け、リンクの後に「 (Japanese)」を添えます。

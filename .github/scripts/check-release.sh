@@ -82,6 +82,7 @@ found="$(find "$DIR" \( -name 'terraform.tfvars' -o -name '*.tfvars' -o -name 'b
   -o -name '.env' -o -name '.terraform' -o -name '.build' -o -name 'node_modules' \
   -o -name 'tarball-agent-instructions.md' \) -print)"
 [[ -z "$found" ]] || ng "含まれてはならないものがある: $(echo "$found" | sed "s|$DIR/||" | tr '\n' ' ')"
+[[ ! -d "$DIR/docs/images" ]] || ng "docs/images/ のメディアは tarball に含めない（Issue #284）"
 for s in "$DIR"/packages/*/src; do
   [[ -e "$s" ]] && ng "ソースが含まれている: ${s#"$DIR"/}"
 done

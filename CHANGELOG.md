@@ -10,6 +10,7 @@
 
 ### 変更
 
+- README に英語画面のスクリーンショット 2 枚と、申請から差分確認・反映までのデモ GIF を追加した（Issue #284）。デモは静止プレビューを表示し、クリックすると同じタブで再生する。画像は GitHub の `main` ブランチを指す URL で参照するため Release tarball には含めず、tarball 内の README で表示するにはネットワーク接続が必要。tarball 内の README からは、その時点の `main` の画像が表示される。
 - 手順書の案内（`docs/guide/README.md`）・概要（`overview.md`）・制約（`limitations.md`）・管理対象のロール（`managed-roles.md`）の英語版を、`docs/guide/en/` に追加した（Issue #283）。Release の tarball にも入る。英語版のある手順書は 7 本になった。日本語版が正本。
 - `SECURITY.md` と `CONTRIBUTING.md` を英語版にし、日本語版（正本）を `SECURITY.ja.md`・`CONTRIBUTING.ja.md` に移した（Issue #283）。Release の tarball には `SECURITY.ja.md` も入る。
 - tarball 同梱のエージェント指示書（`AGENTS.md`）が、英語の利用者に読ませる英語版の手順書を 7 本に広げた（Issue #283）。

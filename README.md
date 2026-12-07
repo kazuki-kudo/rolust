@@ -16,7 +16,17 @@ Rolust is a management tool that updates the **trust policies** of AWS IAM roles
 You edit the assignment of IAM users to IAM roles in a matrix, review the diff, and then apply it to the trust policies.
 
 - **Edit in a matrix:** Check cells in a table of IAM users × IAM roles to decide the assignments. Nothing is written to AWS at this point.
+
+  ![Editing IAM user and IAM role assignments in the role matrix](https://raw.githubusercontent.com/kazuki-kudo/rolust/main/docs/images/rolust-roles-en.png)
+
 - **Requests and diff review:** Before anything is applied, you review the principals that will be added or removed. Principals that Rolust does not manage are flagged with a warning.
+
+  ![Reviewing trust policy changes before applying a request](https://raw.githubusercontent.com/kazuki-kudo/rolust/main/docs/images/rolust-diff-en.png)
+
+  [![Click to play: Demo of creating a request, reviewing the diff, and applying it](https://raw.githubusercontent.com/kazuki-kudo/rolust/main/docs/images/rolust-demo-en-preview.png)](https://raw.githubusercontent.com/kazuki-kudo/rolust/main/docs/images/rolust-demo-en.gif)
+
+  [▶ Play demo](https://raw.githubusercontent.com/kazuki-kudo/rolust/main/docs/images/rolust-demo-en.gif)
+
 - **Apply, keeping unmanaged principals:** Trust policies do not change until you tell Rolust to apply. The result is shown per role, and a failed request can be applied again.
 - **Roles in other accounts:** Roles in other AWS accounts are handled in the same screen. On the other side, you create two roles with the bundled CloudFormation template.
 - **Drift detection and repair:** Rolust checks whether a trust policy was changed outside Rolust, and you can fix the difference by choosing which side is correct.

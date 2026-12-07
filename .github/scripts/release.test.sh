@@ -73,13 +73,17 @@ make_repo() {
     echo '# security' > SECURITY.md
     echo '# security ja' > SECURITY.ja.md
     printf '# 変更履歴\n\n## 未リリース\n\n### 変更\n- 次の版の変更\n\n## v1.2.3 - 2026-01-02\n\n### 変更\n- 変更 A\n\n### 更新時にやること\n- 作業 B\n\n## v1.2.2 - 2026-01-01\n\n### 変更\n- 古い変更\n' > CHANGELOG.md
-    mkdir -p docs/guide/en docs/design
+    mkdir -p docs/guide/en docs/design docs/images
     echo '# guide' > docs/guide/README.md
     echo '# setup' > docs/guide/setup.md
     echo "# setup en" > docs/guide/en/setup.md
     echo "# access-control en" > docs/guide/en/access-control.md
     echo "# cross-account en" > docs/guide/en/cross-account.md
     for f in README overview limitations managed-roles; do echo "# $f en" > "docs/guide/en/$f.md"; done
+    echo 'PNG fixture' > docs/images/rolust-roles-en.png
+    echo 'PNG fixture' > docs/images/rolust-diff-en.png
+    echo 'PNG fixture' > docs/images/rolust-demo-en-preview.png
+    echo 'GIF fixture' > docs/images/rolust-demo-en.gif
     echo '# design' > docs/design/requirements.md
     printf '# agent instructions\n' > docs/tarball-agent-instructions.md
     printf 'infra/terraform.tfvars\ninfra/backend.hcl\ninfra/.terraform/\npackages/\n' > .gitignore
@@ -120,6 +124,10 @@ expect "dist が tarball に入っている" 0 bash -c "tar -tzf '$OUT/rolust-v1
 expect "手順書（docs/guide）が tarball に入っている" 0 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'docs/guide/setup.md'"
 expect "英語の手順書（docs/guide/en）が tarball に入っている" 0 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'docs/guide/en/setup.md\$' && tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'docs/guide/en/access-control.md\$' && tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'docs/guide/en/cross-account.md\$'"
 expect "日本語の README が tarball に入っている" 0 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'rolust-v1.2.3/README.ja.md\$'"
+expect "ロール一覧のスクリーンショットは tarball に入らない" 1 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'rolust-v1.2.3/docs/images/rolust-roles-en.png\$'"
+expect "差分確認のスクリーンショットは tarball に入らない" 1 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'rolust-v1.2.3/docs/images/rolust-diff-en.png\$'"
+expect "デモの静止プレビューは tarball に入らない" 1 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'rolust-v1.2.3/docs/images/rolust-demo-en-preview.png\$'"
+expect "デモ GIF は tarball に入らない" 1 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'rolust-v1.2.3/docs/images/rolust-demo-en.gif\$'"
 expect "第三者のライセンスの一覧が tarball に入っている" 0 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'packages/web/dist/THIRD-PARTY-NOTICES.txt'"
 expect "LICENSE が tarball に入っている" 0 bash -c "tar -tzf '$OUT/rolust-v1.2.3.tar.gz' | grep -q 'rolust-v1.2.3/LICENSE\$'"
 # README が SECURITY.md を相対リンクで指すので、同梱しないと tarball 内で切れる（Issue #194）。
@@ -201,6 +209,7 @@ expect "英語の手順書（docs/guide/en/setup.md）が無ければ落ちる" 
 expect "英語の手順書（docs/guide/en/access-control.md）が無ければ落ちる" 1 "$CHECK" "$(repack noguideenac 'rm docs/guide/en/access-control.md')"
 expect "英語の手順書（docs/guide/en/cross-account.md）が無ければ落ちる" 1 "$CHECK" "$(repack noguideencross 'rm docs/guide/en/cross-account.md')"
 expect "日本語の README が無ければ落ちる" 1 "$CHECK" "$(repack noreadmeja 'rm README.ja.md')"
+expect "画像が tarball に混ざれば落ちる" 1 "$CHECK" "$(repack media 'mkdir -p docs/images && echo image > docs/images/rolust-roles-en.png && echo image > docs/images/rolust-diff-en.png && echo gif > docs/images/rolust-demo-en.gif')"
 expect "第三者のライセンスの一覧が無ければ落ちる" 1 "$CHECK" "$(repack nonotices 'rm packages/web/dist/THIRD-PARTY-NOTICES.txt')"
 expect "第三者のライセンスの一覧にパッケージが 1 件も無ければ落ちる" 1 "$CHECK" "$(repack emptynotices 'echo header > packages/web/dist/THIRD-PARTY-NOTICES.txt')"
 expect "Lambda のバンドルに第三者のコードが入っていれば落ちる" 1 "$CHECK" "$(repack bundled3p 'printf "// ../../node_modules/left-pad/index.js

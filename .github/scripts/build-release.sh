@@ -47,6 +47,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/$NAME"
 
 # SECURITY.ja.md は、README.ja.md が相対リンクで指すので入れる（Issue #283）。
+# スクリーンショットと GIF は GitHub のファイル URL で参照するため、tarball には入れない（Issue #284）。
 git ls-files -z -- infra cloudformation/target-roles.yaml .github/scripts/plan-guard.sh README.md README.ja.md LICENSE SECURITY.md SECURITY.ja.md CHANGELOG.md docs/guide \
   | tar --null -T - -cf - \
   | tar -xf - -C "$STAGE/$NAME"
