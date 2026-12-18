@@ -10,6 +10,39 @@ function csvCell(value: string, protectFormula = true): string {
   return /[",\r\n]/u.test(safeValue) ? `"${escaped}"` : escaped;
 }
 
+// 英語のときは、ブラウザのロケールに依らず英字・数字・記号だけの固定の形（YYYY-MM-DD HH:mm:ss GMT+9）にする。
+// 日本語のロケールでは `16時28分15秒` のように日本語の文字が混ざるため。
+function localDateTimeFormatter(
+  appLocale: Locale,
+  browserLocale: string,
+  timeZone: string,
+): { format: (date: Date) => string } {
+  const options: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZone,
+    timeZoneName: "shortOffset",
+    hourCycle: "h23",
+  };
+  if (appLocale !== "en") return new Intl.DateTimeFormat(browserLocale, options);
+
+  const formatter = new Intl.DateTimeFormat("en-US", options);
+  return {
+    format(date) {
+      const part = (type: Intl.DateTimeFormatPartTypes): string =>
+        formatter.formatToParts(date).find((p) => p.type === type)?.value ?? "";
+      return (
+        `${part("year")}-${part("month")}-${part("day")} ` +
+        `${part("hour")}:${part("minute")}:${part("second")} ${part("timeZoneName")}`
+      );
+    },
+  };
+}
+
 export function buildHistoryCsv(
   requests: readonly ChangeRequest[],
   messages: Messages,
@@ -37,17 +70,7 @@ export function buildHistoryCsv(
   ]
     .map((value) => csvCell(value, false))
     .join(",");
-  const localDateTime = new Intl.DateTimeFormat(browserLocale, {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    timeZone,
-    timeZoneName: "shortOffset",
-    hourCycle: "h23",
-  });
+  const localDateTime = localDateTimeFormatter(appLocale, browserLocale, timeZone);
   const rows = requests.map((request) => {
     const result = request.result;
     const values = [

@@ -827,6 +827,20 @@ describe("英語の表示（Issue #94）", () => {
     ]);
   });
 
+  it("CSV の列名が英語になる（Issue #293）", async () => {
+    const { createObjectURL } = stubObjectUrls();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    listChangeRequests.mockResolvedValue({ changeRequests: [ENGLISH_APPLIED] });
+    renderEnglish();
+    await screen.findByTestId("history-status-cr-0146");
+
+    fireEvent.click(screen.getByRole("button", { name: /CSV/ }));
+
+    const text = await createObjectURL.mock.calls[0]![0].text();
+    expect(text.split("\r\n")[0]).toContain("Request ID,Status,Kind,IAM role ARN");
+    expect(text).not.toContain("申請 ID");
+  });
+
   it("件数が複数のときは複数形になる", async () => {
     listChangeRequests.mockResolvedValue({ changeRequests: [draft, failed] });
     renderEnglish();
