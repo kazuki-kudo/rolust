@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import Alert from "@cloudscape-design/components/alert";
+import Autosuggest from "@cloudscape-design/components/autosuggest";
 import Box from "@cloudscape-design/components/box";
 import Button from "@cloudscape-design/components/button";
 import ContentLayout from "@cloudscape-design/components/content-layout";
@@ -140,6 +141,19 @@ export function HistoryScreen({
   const createdFrom = createdFromParam(toDateRange(range));
   const load = useCallback(() => api.listChangeRequests({ createdFrom }), [createdFrom]);
   const { state, reload } = useAsync(load);
+  const loadRoles = useCallback(() => api.listRoles(), []);
+  const roleState = useAsync(loadRoles);
+  const roleOptions = useMemo(
+    () =>
+      roleState.state.status === "success"
+        ? roleState.state.data.roles.map((iamRole) => ({
+            value: iamRole.arn,
+            label: `${iamRole.displayName || iamRole.roleName} (${iamRole.accountId})`,
+            description: `${iamRole.roleName} · ${iamRole.arn}`,
+          }))
+        : [],
+    [roleState.state],
+  );
 
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [appliedRange, setAppliedRange] = useState<DateRangePickerProps.AbsoluteValue | null>(null);
@@ -343,14 +357,34 @@ export function HistoryScreen({
                       i18nStrings={rangeStrings}
                     />
                   </FormField>
-                  <FormField label={h.filter.roleLabel}>
-                    <Input
+                  <FormField
+                    label={h.filter.roleLabel}
+                    errorText={
+                      roleState.state.status === "error"
+                        ? h.filter.roleSuggestionsError
+                        : undefined
+                    }
+                  >
+                    <Autosuggest
                       data-testid="history-role"
                       ariaLabel={h.filter.roleAria}
-                      type="search"
                       value={role}
+                      options={roleOptions}
+                      filteringType="auto"
+                      hideEnteredTextOption
+                      enteredTextLabel={(value) => h.filter.roleSuggestionsEnteredTextLabel(value)}
                       placeholder={h.filter.rolePlaceholder}
+                      statusType={
+                        roleState.state.status === "loading" ? "loading" : "finished"
+                      }
+                      loadingText={h.filter.roleSuggestionsLoading}
+                      empty={h.filter.roleSuggestionsEmpty}
+                      selectedAriaLabel={h.filter.roleSuggestionsSelected}
+                      filteringResultsText={(matchesCount, totalCount) =>
+                        h.filter.roleSuggestionsFilteringResultsText(matchesCount, totalCount)
+                      }
                       onChange={(event) => setRole(event.detail.value)}
+                      onSelect={(event) => setRole(event.detail.value)}
                     />
                   </FormField>
                   <FormField label={h.filter.requestIdLabel}>

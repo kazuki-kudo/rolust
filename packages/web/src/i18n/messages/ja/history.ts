@@ -26,6 +26,14 @@ export const history = {
     roleLabel: "対象の IAMロール",
     roleAria: "対象の IAMロールで絞り込む",
     rolePlaceholder: "IAMロール名・AWSアカウントID など",
+    roleSuggestionsLoading: "登録済み IAM ロールを読み込み中",
+    roleSuggestionsEmpty: "一致する登録済み IAM ロールはありません",
+    roleSuggestionsSelected: "選択中",
+    roleSuggestionsEnteredTextLabel: (value: string) => `「${value}」で検索`,
+    roleSuggestionsFilteringResultsText: (matches: number, total: number) =>
+      `候補 ${matches} / ${total} 件`,
+    roleSuggestionsError:
+      "登録済み IAM ロールの候補を読み込めませんでした。自由入力で検索できます。",
     requestIdLabel: "申請 ID（前方一致）",
     requestIdAria: "申請 ID の前方一致で絞り込む",
     matchCount: (shown: number, total: number) => `表示 ${shown} / 全 ${total} 件`,
