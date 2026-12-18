@@ -12,6 +12,7 @@ export const history: Messages["history"] = {
   loading: "Loading request history",
   loadErrorHeader: "Could not load the request history",
   warningAriaLabel: "Warning",
+  csvDownload: "Download request history as CSV",
 
   filter: {
     statusLabel: "Status",
@@ -25,6 +26,14 @@ export const history: Messages["history"] = {
     roleLabel: "IAM role",
     roleAria: "Filter by IAM role",
     rolePlaceholder: "IAM role name, AWS account ID, etc.",
+    roleSuggestionsLoading: "Loading registered IAM roles",
+    roleSuggestionsEmpty: "No registered IAM roles match",
+    roleSuggestionsSelected: "Selected",
+    roleSuggestionsEnteredTextLabel: (value) => `Search for "${value}"`,
+    roleSuggestionsFilteringResultsText: (matches, total) =>
+      `${matches} of ${total} matching IAM roles`,
+    roleSuggestionsError:
+      "Could not load registered IAM role suggestions. You can still search by text.",
     requestIdLabel: "Request ID (prefix match)",
     requestIdAria: "Filter by request ID prefix",
     matchCount: (shown, total) => `Showing ${shown} of ${total} ${plural(total, "request", "requests")}`,
@@ -71,6 +80,28 @@ export const history: Messages["history"] = {
     createdBy: "Created by",
     appliedBy: "Applied by",
     actions: "Actions",
+  },
+
+  csvHeaders: {
+    requestId: "Request ID",
+    status: "Status",
+    kind: "Kind",
+    roleArn: "IAM role ARN",
+    createdAtUtc: "Created at (UTC)",
+    createdAtLocal: "Created at (local)",
+    appliedAtUtc: "Applied at (UTC)",
+    appliedAtLocal: "Applied at (local)",
+    createdBy: "Created by",
+    appliedBy: "Applied by",
+    addUserArns: "Added principal ARNs",
+    removeUserArns: "Removed principal ARNs",
+    result: "Apply result",
+    errorCode: "Error code",
+    resultMessage: "Result message",
+  },
+  csvOutcome: {
+    success: "Succeeded",
+    failure: "Failed",
   },
 
   detail: {

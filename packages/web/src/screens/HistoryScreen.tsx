@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import Alert from "@cloudscape-design/components/alert";
+import Autosuggest from "@cloudscape-design/components/autosuggest";
 import Box from "@cloudscape-design/components/box";
 import Button from "@cloudscape-design/components/button";
 import ContentLayout from "@cloudscape-design/components/content-layout";
@@ -22,6 +23,7 @@ import { api } from "../api-client.js";
 import { ErrorPanel } from "../components/ErrorPanel.js";
 import { PermissionButton } from "../components/PermissionButton.js";
 import { RequestStatusChip } from "../components/RequestStatusChip.js";
+import { buildHistoryCsv } from "../history-csv.js";
 import {
   NO_CONDITIONS,
   type DateRange,
@@ -140,6 +142,19 @@ export function HistoryScreen({
   const createdFrom = createdFromParam(toDateRange(range));
   const load = useCallback(() => api.listChangeRequests({ createdFrom }), [createdFrom]);
   const { state, reload } = useAsync(load);
+  const loadRoles = useCallback(() => api.listRoles(), []);
+  const roleState = useAsync(loadRoles);
+  const roleOptions = useMemo(
+    () =>
+      roleState.state.status === "success"
+        ? roleState.state.data.roles.map((iamRole) => ({
+            value: iamRole.arn,
+            label: `${iamRole.displayName || iamRole.roleName} (${iamRole.accountId})`,
+            description: `${iamRole.roleName} · ${iamRole.arn}`,
+          }))
+        : [],
+    [roleState.state],
+  );
 
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [appliedRange, setAppliedRange] = useState<DateRangePickerProps.AbsoluteValue | null>(null);
@@ -246,6 +261,29 @@ export function HistoryScreen({
     }
   };
 
+  const downloadCsv = (): void => {
+    const { locale: browserLocale, timeZone } = Intl.DateTimeFormat().resolvedOptions();
+    const csv = buildHistoryCsv(items, t, locale, browserLocale, timeZone);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const now = new Date();
+    const date = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0"),
+    ].join("-");
+    link.href = url;
+    link.download = `change-requests-${date}.csv`;
+    document.body.append(link);
+    try {
+      link.click();
+    } finally {
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+  };
+
   return (
     <ContentLayout
       header={
@@ -289,6 +327,13 @@ export function HistoryScreen({
         ) : (
           <Table<ChangeRequest>
             stickyHeader
+            header={
+              <Box float="right">
+                <Button iconName="download" onClick={downloadCsv}>
+                  {h.csvDownload}
+                </Button>
+              </Box>
+            }
             items={items}
             loading={state.status === "loading"}
             loadingText={h.loading}
@@ -343,14 +388,34 @@ export function HistoryScreen({
                       i18nStrings={rangeStrings}
                     />
                   </FormField>
-                  <FormField label={h.filter.roleLabel}>
-                    <Input
+                  <FormField
+                    label={h.filter.roleLabel}
+                    errorText={
+                      roleState.state.status === "error"
+                        ? h.filter.roleSuggestionsError
+                        : undefined
+                    }
+                  >
+                    <Autosuggest
                       data-testid="history-role"
                       ariaLabel={h.filter.roleAria}
-                      type="search"
                       value={role}
+                      options={roleOptions}
+                      filteringType="auto"
+                      hideEnteredTextOption
+                      enteredTextLabel={(value) => h.filter.roleSuggestionsEnteredTextLabel(value)}
                       placeholder={h.filter.rolePlaceholder}
+                      statusType={
+                        roleState.state.status === "loading" ? "loading" : "finished"
+                      }
+                      loadingText={h.filter.roleSuggestionsLoading}
+                      empty={h.filter.roleSuggestionsEmpty}
+                      selectedAriaLabel={h.filter.roleSuggestionsSelected}
+                      filteringResultsText={(matchesCount, totalCount) =>
+                        h.filter.roleSuggestionsFilteringResultsText(matchesCount, totalCount)
+                      }
                       onChange={(event) => setRole(event.detail.value)}
+                      onSelect={(event) => setRole(event.detail.value)}
                     />
                   </FormField>
                   <FormField label={h.filter.requestIdLabel}>
