@@ -12,6 +12,7 @@ export const history: Messages["history"] = {
   loading: "Loading request history",
   loadErrorHeader: "Could not load the request history",
   warningAriaLabel: "Warning",
+  csvDownload: "Download request history as CSV",
 
   filter: {
     statusLabel: "Status",
@@ -79,6 +80,28 @@ export const history: Messages["history"] = {
     createdBy: "Created by",
     appliedBy: "Applied by",
     actions: "Actions",
+  },
+
+  csvHeaders: {
+    requestId: "Request ID",
+    status: "Status",
+    kind: "Kind",
+    roleArn: "IAM role ARN",
+    createdAtUtc: "Created at (UTC)",
+    createdAtLocal: "Created at (local)",
+    appliedAtUtc: "Applied at (UTC)",
+    appliedAtLocal: "Applied at (local)",
+    createdBy: "Created by",
+    appliedBy: "Applied by",
+    addUserArns: "Added principal ARNs",
+    removeUserArns: "Removed principal ARNs",
+    result: "Apply result",
+    errorCode: "Error code",
+    resultMessage: "Result message",
+  },
+  csvOutcome: {
+    success: "Succeeded",
+    failure: "Failed",
   },
 
   detail: {

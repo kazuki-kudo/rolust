@@ -93,6 +93,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 function roleOf(accountId: string, roleName: string, displayName: string | null = null): RoleView {
@@ -107,6 +108,18 @@ function roleOf(accountId: string, roleName: string, displayName: string | null 
     unreflected: null,
     assignments: { total: 0, pending: 0 },
   };
+}
+
+function stubObjectUrls() {
+  const createObjectURL = vi.fn((_blob: Blob) => "blob:history-csv");
+  const revokeObjectURL = vi.fn((_url: string) => undefined);
+  class URLStub extends URL {}
+  Object.defineProperties(URLStub, {
+    createObjectURL: { configurable: true, value: createObjectURL },
+    revokeObjectURL: { configurable: true, value: revokeObjectURL },
+  });
+  vi.stubGlobal("URL", URLStub);
+  return { createObjectURL, revokeObjectURL };
 }
 
 describe("申請履歴の対象ロール候補（Issue #289）", () => {
@@ -223,6 +236,68 @@ describe("申請履歴の対象ロール候補（Issue #289）", () => {
 
     expect(screen.getByTestId("history-status-cr-legacy")).toBeTruthy();
     expect(screen.queryByTestId("history-status-cr-current")).toBeNull();
+  });
+});
+
+describe("申請履歴 CSV ダウンロード（Issue #290）", () => {
+  it("現在の絞り込み結果だけを保存し、クリック後に Blob URL を解放する", async () => {
+    const { createObjectURL, revokeObjectURL } = stubObjectUrls();
+    let downloadName = "";
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloadName = this.download;
+    });
+    listChangeRequests.mockResolvedValue({
+      changeRequests: [
+        requestOf({
+          changeRequestId: "cr-csv-current",
+          status: "applied",
+          roleArn: "arn:aws:iam::111122223333:role/CurrentRole",
+        }),
+        requestOf({
+          changeRequestId: "cr-csv-other",
+          status: "applied",
+          roleArn: "arn:aws:iam::123456789012:role/OtherRole",
+        }),
+      ],
+    });
+
+    render(<HistoryScreen highlight={null} />);
+    await screen.findByTestId("history-status-cr-csv-current");
+    fireEvent.change(screen.getByLabelText("申請 ID の前方一致で絞り込む"), {
+      target: { value: "cr-csv-current" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "申請履歴を CSV でダウンロード" }));
+
+    const blob = createObjectURL.mock.calls[0]?.[0];
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(blob).toBeInstanceOf(Blob);
+    expect(blob?.type).toBe("text/csv;charset=utf-8");
+    expect(downloadName).toBe("change-requests-2026-10-06.csv");
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:history-csv");
+    const text = await blob!.text();
+    expect(text).toContain("cr-csv-current");
+    expect(text).not.toContain("cr-csv-other");
+  });
+
+  it("0 件でも CSV ボタンを使えてヘッダーだけを出力する", async () => {
+    const { createObjectURL } = stubObjectUrls();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    listChangeRequests.mockResolvedValue({ changeRequests: [] });
+
+    render(<HistoryScreen highlight={null} />);
+    await screen.findByTestId("history-empty");
+    const button = screen.getByRole("button", { name: "申請履歴を CSV でダウンロード" });
+
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(button);
+
+    const blob = createObjectURL.mock.calls[0]?.[0];
+    expect(blob).toBeDefined();
+    const text = await blob!.text();
+    expect(text).toContain("申請 ID");
+    expect(text).not.toContain("cr-");
   });
 });
 

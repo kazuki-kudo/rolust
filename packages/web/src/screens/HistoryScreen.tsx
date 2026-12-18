@@ -23,6 +23,7 @@ import { api } from "../api-client.js";
 import { ErrorPanel } from "../components/ErrorPanel.js";
 import { PermissionButton } from "../components/PermissionButton.js";
 import { RequestStatusChip } from "../components/RequestStatusChip.js";
+import { buildHistoryCsv } from "../history-csv.js";
 import {
   NO_CONDITIONS,
   type DateRange,
@@ -260,6 +261,29 @@ export function HistoryScreen({
     }
   };
 
+  const downloadCsv = (): void => {
+    const { locale: browserLocale, timeZone } = Intl.DateTimeFormat().resolvedOptions();
+    const csv = buildHistoryCsv(items, t, locale, browserLocale, timeZone);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const now = new Date();
+    const date = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0"),
+    ].join("-");
+    link.href = url;
+    link.download = `change-requests-${date}.csv`;
+    document.body.append(link);
+    try {
+      link.click();
+    } finally {
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+  };
+
   return (
     <ContentLayout
       header={
@@ -303,6 +327,13 @@ export function HistoryScreen({
         ) : (
           <Table<ChangeRequest>
             stickyHeader
+            header={
+              <Box float="right">
+                <Button iconName="download" onClick={downloadCsv}>
+                  {h.csvDownload}
+                </Button>
+              </Box>
+            }
             items={items}
             loading={state.status === "loading"}
             loadingText={h.loading}
