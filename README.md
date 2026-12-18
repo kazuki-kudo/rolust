@@ -4,6 +4,8 @@
 
 Rolust is a management tool that updates the **trust policies** of AWS IAM roles, through requests and a reviewed diff. You deploy it into your own AWS account.
 
+Rolust is intended for switch-role operations through a jump account. It does not support operations using AWS IAM Identity Center (IIC).
+
 - A **trust policy** (`AssumeRolePolicyDocument`) is the JSON that decides who (which IAM users or services) can assume an IAM role.
 - Rolust adds and removes only the principals in a trust policy that Rolust manages. It **keeps the others as they are and never removes them**, such as service principals, the root of another account, and federated identities.
 

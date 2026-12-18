@@ -24,6 +24,7 @@ S3 access logging is not configured on the state bucket (Trivy `AWS-0089`, sever
 
 ## Other
 
+- **Rolust is intended for switch-role operations through a jump account. It does not support operations using AWS IAM Identity Center (IIC).**
 - **Requests have no retention period and no limit on their number**. The request history initially loads the requests created in the last 3 months (and drafts and failed requests regardless of the period). If you change the creation date range, you can also load older requests. When the number reaches about 1,000, paging will be considered separately.
 - **Each IAM role can have at most one unapplied (draft / failed) request**. If you leave a failed request as it is, you cannot create a new request for that role. Apply it, or discard it from the request history.
 - If you change `basic_auth_parameter_name` from its default, Lambda@Edge cannot have environment variables, so you also need to rewrite `CREDENTIALS_PARAMETER_NAME` in `packages/edge-auth/src/index.ts` to the same value and rebuild.
