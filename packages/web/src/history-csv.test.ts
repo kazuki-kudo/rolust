@@ -139,4 +139,19 @@ describe("buildHistoryCsv", () => {
     expect(csv).toContain(en.kind.adopt);
     expect(csv).toContain("Succeeded");
   });
+
+  it("writes local timestamps in ASCII only when the application language is English, whatever the browser locale (Issue #293)", () => {
+    const csv = buildHistoryCsv([baseRequest], en, "en", "ja-JP", "Asia/Tokyo");
+
+    expect(csv).toContain(",2026-07-31 19:04:00 GMT+9,");
+    expect(csv).toContain(",2026-07-31 20:04:00 GMT+9,");
+    // eslint-disable-next-line no-control-regex
+    expect(csv.slice(1)).toMatch(/^[\x00-\x7F]*$/u);
+  });
+
+  it("keeps the browser locale for local timestamps when the application language is Japanese", () => {
+    const csv = buildHistoryCsv([baseRequest], ja, "ja", "ja-JP", "Asia/Tokyo");
+
+    expect(csv).toContain("2026/07/31 19時04分00秒 GMT+9");
+  });
 });
