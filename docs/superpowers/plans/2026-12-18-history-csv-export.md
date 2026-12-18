@@ -106,7 +106,7 @@
   Run: `npx vitest run packages/web/src/history-csv.test.ts packages/web/src/screens/HistoryScreen.test.tsx && npm run typecheck && npm run lint`
   Expected: すべて exit 0。
 
-- [ ] **Step 3: Issue #290 の変更をコミットする**
+- [x] **Step 3: Issue #290 の変更をコミットする**
 
   ```bash
   git add packages/web/src/history-csv.ts packages/web/src/history-csv.test.ts packages/web/src/screens/HistoryScreen.tsx packages/web/src/screens/HistoryScreen.test.tsx packages/web/src/i18n/messages/ja/history.ts packages/web/src/i18n/messages/en/history.ts docs/design/requirements.md docs/design/mockups.md docs/design/interaction-spec.md docs/design/design-system-mapping.md CHANGELOG.md docs/superpowers/specs/2026-12-18-history-csv-export-design.md docs/superpowers/plans/2026-12-18-history-csv-export.md
