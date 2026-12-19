@@ -262,8 +262,8 @@ export function HistoryScreen({
   };
 
   const downloadCsv = (): void => {
-    const { locale: browserLocale, timeZone } = Intl.DateTimeFormat().resolvedOptions();
-    const csv = buildHistoryCsv(items, t, locale, browserLocale, timeZone);
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+    const csv = buildHistoryCsv(items, t, locale, timeZone);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
