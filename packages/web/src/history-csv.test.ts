@@ -51,18 +51,7 @@ function requestWith(overrides: Partial<ChangeRequest>): ChangeRequest {
 
 describe("buildHistoryCsv", () => {
   it("writes full request details with UTC and browser-local timestamps", () => {
-    const csv = buildHistoryCsv([baseRequest], ja, "ja", "en-GB", "Asia/Tokyo");
-    const localCreatedAt = new Intl.DateTimeFormat("en-GB", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      timeZone: "Asia/Tokyo",
-      timeZoneName: "shortOffset",
-      hourCycle: "h23",
-    }).format(new Date(baseRequest.createdAt));
+    const csv = buildHistoryCsv([baseRequest], ja, "ja", "Asia/Tokyo");
 
     expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv.slice(1).split("\r\n")).toHaveLength(3);
@@ -73,8 +62,8 @@ describe("buildHistoryCsv", () => {
     expect(csv).toContain(ja.kind.restore);
     expect(csv).toContain(baseRequest.createdAt);
     expect(csv).toContain(baseRequest.appliedAt!);
-    expect(localCreatedAt).toContain("GMT+9");
-    expect(csv).toContain(`"${localCreatedAt}"`);
+    expect(csv).toContain(",2026-07-31T19:04:00+09:00,");
+    expect(csv).toContain(",2026-07-31T20:04:00+09:00,");
     expect(csv).toContain("creator");
     expect(csv).toContain("applier");
     expect(csv).toContain('""arn:aws:iam::111122223333:user/alice""');
@@ -86,7 +75,7 @@ describe("buildHistoryCsv", () => {
   });
 
   it("writes a header-only file for no requests and leaves null result fields blank", () => {
-    const emptyCsv = buildHistoryCsv([], ja, "ja", "ja-JP", "Asia/Tokyo");
+    const emptyCsv = buildHistoryCsv([], ja, "ja", "Asia/Tokyo");
     expect(emptyCsv).toBe(`\uFEFF${headersJa.join(",")}\r\n`);
 
     const request = requestWith({
@@ -100,7 +89,7 @@ describe("buildHistoryCsv", () => {
       appliedBy: null,
       result: null,
     });
-    const csv = buildHistoryCsv([request], ja, "ja", "en-GB", "Asia/Tokyo");
+    const csv = buildHistoryCsv([request], ja, "ja", "Asia/Tokyo");
 
     expect(csv).toContain(",—,—,[],[],,,\r\n");
     expect(csv).not.toContain("AccessDenied");
@@ -118,7 +107,7 @@ describe("buildHistoryCsv", () => {
         message: 'line 1, "quoted"\r\nline 2',
       },
     });
-    const csv = buildHistoryCsv([request], ja, "ja", "en-GB", "Asia/Tokyo");
+    const csv = buildHistoryCsv([request], ja, "ja", "Asia/Tokyo");
 
     expect(csv).toContain("\r\n'=1,");
     expect(csv).toContain(",'+role,");
@@ -132,7 +121,7 @@ describe("buildHistoryCsv", () => {
       kind: "adopt",
       result: { ok: true, errorCode: null, message: "Succeeded" },
     });
-    const csv = buildHistoryCsv([request], en, "en", "en-US", "UTC");
+    const csv = buildHistoryCsv([request], en, "en", "UTC");
 
     expect(csv).toContain("Request ID,Status,Kind,IAM role ARN");
     expect(csv).toContain("Applied");
@@ -140,18 +129,18 @@ describe("buildHistoryCsv", () => {
     expect(csv).toContain("Succeeded");
   });
 
-  it("writes local timestamps in ASCII only when the application language is English, whatever the browser locale (Issue #293)", () => {
-    const csv = buildHistoryCsv([baseRequest], en, "en", "ja-JP", "Asia/Tokyo");
+  it.each([
+    ["Asia/Tokyo", "2026-12-16T07:28:15.705Z", "2026-12-16T16:28:15+09:00"],
+    ["UTC", "2026-12-16T07:28:15.705Z", "2026-12-16T07:28:15+00:00"],
+    ["Asia/Kathmandu", "2026-12-16T20:28:15.705Z", "2026-12-17T02:13:15+05:45"],
+    ["America/New_York", "2026-03-08T06:59:59.000Z", "2026-03-08T01:59:59-05:00"],
+    ["America/New_York", "2026-03-08T07:00:00.000Z", "2026-03-08T03:00:00-04:00"],
+  ])("outputs ISO 8601 local time for %s at %s", (zone, utc, local) => {
+    const request = requestWith({ createdAt: utc });
+    const japanese = buildHistoryCsv([request], ja, "ja", zone);
+    const english = buildHistoryCsv([request], en, "en", zone);
 
-    expect(csv).toContain(",2026-07-31 19:04:00 GMT+9,");
-    expect(csv).toContain(",2026-07-31 20:04:00 GMT+9,");
-    // eslint-disable-next-line no-control-regex
-    expect(csv.slice(1)).toMatch(/^[\x00-\x7F]*$/u);
-  });
-
-  it("keeps the browser locale for local timestamps when the application language is Japanese", () => {
-    const csv = buildHistoryCsv([baseRequest], ja, "ja", "ja-JP", "Asia/Tokyo");
-
-    expect(csv).toContain("2026/07/31 19時04分00秒 GMT+9");
+    expect(japanese).toContain(`,${utc},${local},`);
+    expect(english).toContain(`,${utc},${local},`);
   });
 });
