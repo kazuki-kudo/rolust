@@ -84,6 +84,13 @@ jobs:
       - name: Unit tests + カバレッジ計測
         run: npm run test:coverage
 
+      # E2E は固定 API 応答を使い、AWS 資格情報も AI モデルも必要としない。
+      - name: Chromium を用意する
+        run: npm exec -- e2e-web install chromium --with-deps
+
+      - name: E2E スモークテスト
+        run: npm run test:e2e
+
       - name: Build
         run: npm run build
 

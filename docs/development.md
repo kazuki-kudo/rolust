@@ -27,10 +27,14 @@ npm run lint        # ESLint（flat config）
 npm run typecheck   # tsc --noEmit（4 パッケージすべて）
 npm run test        # Vitest（ユニットテストのみ）
 npm run test:coverage   # カバレッジの計測（合否ゲートではない）
+npm exec -- e2e-web install chromium --with-deps # E2E 用 Chromium（初回・環境構築時）
+npm run test:e2e    # e2e.com の E2E スモークテスト（AWS 接続なし）
 npm run build       # Lambda バンドル + SPA ビルド
 
 npm run dev --workspace @rolust/web    # SPA の開発サーバ
 ```
+
+E2E は Chromium 上で実際の SPA とルーティングを通します。API はテスト専用の固定応答サーバを使い、AWS リソースの読み書き、認証情報、AI モデル/API キーを必要としません。テストランナーが SPA と API を起動・終了します。実行スクリプトは匿名の利用統計を無効にします。Linux では初回に `e2e-web install chromium --with-deps` を実行してください。ブラウザE2Eは Node.js 24.8 以上が必要です（CI は Node 24）。Windows では WSL 内で実行してください。
 
 ローカルの SPA から別オリジンの API を叩く場合は `.env.example` をコピーして `.env` を作り、`VITE_ROLUST_API_BASE_URL` を設定してください。**`.env` に AWS の認証情報を書かないでください。** 認証情報は実行ロールまたはローカルの AWS 認証情報チェーンから取得されます。
 
@@ -43,6 +47,8 @@ CI（`.github/workflows/ci.yml`）と同じ検査は、**まとめて手元で�
 ```
 
 固定版（Terraform・cfn-lint・trivy・gitleaks）は `ci.yml` から読み、手元の版が違えばその場で失敗します（黙って別の版で走らせません）。`trivy` は `.ci-local/bin` へ自動取得し、SHA-256 を照合します。手元の Node と一致しない版（CI の matrix の版が手元と違うときのその版）は `SKIP` として要約に出ます — **`SKIP` がある実行は CI の全ジョブを覆っていません**。
+
+`ci-local.sh node` は Chromium を用意して E2E スモークテストも実行します。ブラウザが使えるローカル環境で実行してください。
 
 個別の検査は次のとおりです。変更に関係するものを、push の前に CI と同じ版・同じ引数で走らせてください。
 

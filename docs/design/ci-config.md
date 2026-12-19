@@ -2,7 +2,7 @@
 
 > **正本注記**（Issue #213 により 2026-11-01 追記）
 >
-> - **位置づけ**: 本書は Rolust の CI（`.github/workflows/ci.yml`）の決定事項（D-1〜D-6）・ジョブ構成・ゲートの記録である。`ci.yml` の冒頭のコメントは本書を指す。
+> - **位置づけ**: 本書は Rolust の CI（`.github/workflows/ci.yml`）の決定事項（D-1〜D-7）・ジョブ構成・ゲートの記録である。`ci.yml` の冒頭のコメントは本書を指す。
 > - **複写元**: `aidlc/spaces/default/intents/260728-rolust-iam-trust/construction/ci-pipeline/ci-config.md`（2026-08-29 最終更新、2026-11-01 複写）。複写元は凍結したままで、以後の訂正は本書にだけ入れる。
 > - **照合の範囲**: **CI の起動条件（トリガ）だけ**。D-1、§ ジョブ構成 の図と Text fallback の起動の記述、§ 注意点 4（ブランチ保護）を、`ci.yml`・`gh api`（2026-11-01 の実測）・`CLAUDE.md` と突き合わせた。ジョブの数・構成、ゲートの閾値、CD に関する記述は**未照合**で、凍結時のままである。
 > - **訂正の全体像**（Issue #213 の時点。Issue #252 で戻した。次の項を参照）: `main` への push では CI を走らせない（`pull_request: main` と手動実行 `workflow_dispatch` のみ）。理由は GitHub Actions の利用上限（Issue #213）。あわせて、D-1 の根拠にあった squash-merge を、実運用の merge コミットに直した。
@@ -10,6 +10,7 @@
 > - **未決**: なし（下の「既知の古い記述（未訂正）」は、今回の範囲外として残した）。
 > - **Node のマトリクスの訂正**（Issue #238 により 2026-11-03 追記）: Lambda と Lambda@Edge の実行環境を `nodejs24.x` に上げたため、`node` ジョブのマトリクスを 22 / 24 から 24 のみに絞った。D-5・§ ジョブ構成の図と Text fallback・§ Node の下限を別ジョブにした理由 の該当箇所に、同じ来歴を付けた。この時点では下限 20.19 の `build-floor`（D-6）は変えていなかった（次の注記で廃止した）。
 > - **`build-floor` の廃止**（Issue #248 により 2026-11-03 追記）: 実行環境・CI・Release が Node 24 にそろったため、Node の下限も 24 に上げ（`package.json` の `engines`、`docs/guide/setup.md`）、下限を別に確かめる `build-floor` ジョブ（D-6）を廃止した。D-6・§ ジョブ構成の図と Text fallback・§ Node の下限を別ジョブにした理由・§ 未決事項 1 の該当箇所に、同じ来歴を付けた。ID は変えていない。
+> - **E2E スモークテスト**（Issue #291 により 2026-12-19 追記）: `node` ジョブに e2e.com の Chromium テストを追加した。AI/外部認証/AWS を使わず、テスト専用 API 応答と画面遷移だけを検証する。CI と `ci-local.sh node` の双方で同じブラウザ導入・テストコマンドを実行する（D-7・§ ジョブ構成・Text fallback）。
 >
 > **既知の古い記述（未訂正。今回の範囲外）**: 「6 ジョブ」「7 ジョブ」の数（現在は 7 ジョブで、`ci.yml` が正本。`cicd-pipeline.md` § CI 側への影響 の表も 7 ジョブの時点のもの）、§ 注意点 5 と 7 の `cd.yml`（Issue #181 で廃止した。経緯は `cd-config.md`）。触れる作業が、実装と照合してから直す。
 
@@ -74,6 +75,7 @@ CI の都合でプロダクトのセットアップ手順が重くなるのは�
 | D-4 | CD を本ステージの範囲外とする | コンパイル済みステージグラフに deployment-pipeline (4.1) / deployment-execution (4.3) が infra スコープの EXECUTE として存在する |
 | D-5 | Node 24 のテスト、Terraform 1.10.5（Issue #238 により 2026-11-03 訂正。訂正前は Node 22 / 24 のマトリクス。理由: Lambda・Lambda@Edge の実行環境を `nodejs24.x` に上げ、テストを実行環境と同じ版に絞った） | `package.json` の `engines`、`build-and-test-summary.md` § 前提ツール |
 | D-6 | **廃止**（Issue #248 により 2026-11-03 訂正。訂正前は「Node 20.19 の build-only ジョブを追加」。理由: Node の下限を 24 に上げ、実行環境・テスト・下限が同じ版になったため、下限だけを別に確かめるジョブが要らなくなった） | 廃止前の根拠: README「前提」節が下限を 20.19 と宣言しており、宣言が正しいかを CI で押さえることは NFR-4 / SM-2 の一部を機械的に担保することにあたる |
+| D-7 | Node ジョブでロケーターベースの Chromium E2E スモークテストを実行する（Issue #291 により 2026-12-19 追記） | 基本画面・ナビゲーションのブラウザ実動作を確認する一方、E2E 用の API 固定応答で AWS・認証情報・AI モデルへの依存をなくす。E2E 実行は通常の Vitest と分離し、CI と `ci-local.sh node` の両方に組み込む |
 
 D-6 は上流の指示ではなく本ステージの追加判断だった。廃止前の理由は下記「Node の下限を別ジョブにした理由」。
 
@@ -82,7 +84,8 @@ D-6 は上流の指示ではなく本ステージの追加判断だった。廃�
 ```
 push: main / pull_request: main / workflow_dispatch（Issue #213 により 2026-11-01 に push: main を外し、Issue #252 により 2026-11-04 に戻した）
   |
-  +-- node (matrix: 24)      lint -> typecheck -> test:coverage -> build（Issue #238 により 2026-11-03 訂正。訂正前は matrix: 22, 24）
+  +-- node (matrix: 24)      lint -> typecheck -> test:coverage -> E2E -> build（Issue #291 により 2026-12-19 追記。E2E は固定 API 応答、AWS/AI 不要）
+  |                          （Issue #238 により 2026-11-03 訂正。訂正前は matrix: 22, 24）
   |                          （Issue #248 により 2026-11-03 訂正。訂正前は build-floor (20.19) が並んでいた）
   |
   +-- terraform              fmt -check -recursive -> init -backend=false -> validate
@@ -100,8 +103,9 @@ push: main / pull_request: main / workflow_dispatch（Issue #213 により 2026-
 
 <!-- Text fallback: main への push、main 向け PR、または手動実行（workflow_dispatch）を契機に、6 つのジョブが並列に走る
      （Issue #213 により 2026-11-01 訂正し、Issue #252 により 2026-11-04 に戻した。#213 の訂正前は「push または main 向け PR を契機に」。ジョブの数は未照合）。
-     node ジョブは Node 24 で lint・typecheck・カバレッジ付きテスト・
-     ビルドを順に実行する（Issue #238 により 2026-11-03 訂正。訂正前は Node 22 と 24 のマトリクス）。訂正前は build-floor が Node 20.19 で依存導入とビルドのみを行っていた（Issue #248 により 2026-11-03 廃止）。
+     node ジョブは Node 24 で lint・typecheck・カバレッジ付きテスト・E2E スモークテスト・
+     ビルドを順に実行する（E2E は Issue #291 により 2026-12-19 追加。Chromium を使い、AWS/AI は不要）。
+     Node の matrix は Issue #238 により 2026-11-03 に 22 と 24 から 24 のみに訂正した。訂正前は build-floor が Node 20.19 で依存導入とビルドのみを行っていた（Issue #248 により 2026-11-03 廃止）。
      terraform は書式検査（-recursive）・バックエンドなし初期化・検証を、infra と
      infra/bootstrap の 2 つのルートモジュールに対して行う。iac-scan は Trivy、
      secrets は gitleaks、deps は npm audit、plan-guard は plan-guard.test.sh を

@@ -190,6 +190,8 @@ job_node() {
     "npm run lint" \
     "npm run typecheck" \
     "npm run test:coverage" \
+    "npm exec -- e2e-web install chromium" \
+    "npm run test:e2e" \
     "npm run build" || return
 
   local note="Node $current で実行（npm ci は走らせない）"
