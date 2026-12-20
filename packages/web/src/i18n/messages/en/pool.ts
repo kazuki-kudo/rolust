@@ -126,6 +126,8 @@ export const pool: Messages["pool"] = {
     description: (max) =>
       `Columns that can hold a value for each IAM user. Up to ${max} columns. Column names must be unique within the pool.`,
     nameAria: (position) => `Name of column ${position}`,
+    moveUpAria: (position, name) => `Move column ${position} (${name}) up`,
+    moveDownAria: (position, name) => `Move column ${position} (${name}) down`,
     remove: "Remove",
     removeAria: (position, name) => `Remove column ${position} (${name})`,
     add: "Add column",

@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Alert from "@cloudscape-design/components/alert";
 import Box from "@cloudscape-design/components/box";
 import Button from "@cloudscape-design/components/button";
+import type { ButtonProps } from "@cloudscape-design/components/button";
 import Form from "@cloudscape-design/components/form";
 import FormField from "@cloudscape-design/components/form-field";
 import Input from "@cloudscape-design/components/input";
@@ -20,7 +21,7 @@ import { describeError, localizeMessage, useLocale, useT } from "../i18n/index.j
  *
  * 列の追加・名前変更・削除を、列定義の全体として 1 回で保存する（`PUT /pool/attribute-columns`）。
  * `columnId` を持つ行は既存の列で、名前を変えても値は残る。`columnId` の無い行が新規の列。
- * 並べ替えは作らない（追加順）。
+ * 列の順序はモーダル内の上下ボタンで変更する（Issue #299）。
  */
 
 export interface AttributeColumnsModalProps {
@@ -57,6 +58,10 @@ export function AttributeColumnsModal({
   // 失敗は API のエラーのまま持ち、描画のたびに選んだ言語で文にする（言語を切り替えても追随する）。
   const [submitError, setSubmitError] = useState<ApiClientError | null>(null);
   const [saving, setSaving] = useState(false);
+  const moveButtons = useRef(
+    new Map<AttributeColumnInput, { up: ButtonProps.Ref | null; down: ButtonProps.Ref | null }>(),
+  );
+  const pendingFocus = useRef<{ row: AttributeColumnInput; direction: "up" | "down" } | null>(null);
 
   // 開くたびに一覧の値へそろえる。レンダー中に検知してその場で書き換える（Issue #67）。
   // プールは 1 つなので、開いている（pool が非 null）かどうかで検知する（Issue #108）。
@@ -69,6 +74,21 @@ export function AttributeColumnsModal({
     setSubmitError(null);
   }
 
+  useEffect(() => {
+    const pending = pendingFocus.current;
+    if (!pending) return;
+    pendingFocus.current = null;
+    const index = rows.indexOf(pending.row);
+    if (index < 0) return;
+    const direction =
+      pending.direction === "up" && index === 0
+        ? "down"
+        : pending.direction === "down" && index === rows.length - 1
+          ? "up"
+          : pending.direction;
+    moveButtons.current.get(pending.row)?.[direction]?.focus();
+  }, [rows]);
+
   const validationError = validate(locale, rows, existing);
   // GI-4: 開いたときから変わっていれば「入力がある」。
   const dirty = pool !== null && JSON.stringify(rows) !== JSON.stringify(initialRows);
@@ -77,6 +97,33 @@ export function AttributeColumnsModal({
   const close = (): void => {
     setSubmitError(null);
     onDismiss();
+  };
+
+  const move = (index: number, direction: "up" | "down"): void => {
+    const row = rows[index];
+    if (!row) return;
+    pendingFocus.current = { row, direction };
+    setRows((current) => {
+      const nextIndex = direction === "up" ? index - 1 : index + 1;
+      if (nextIndex < 0 || nextIndex >= current.length) return current;
+      const next = [...current];
+      [next[index], next[nextIndex]] = [next[nextIndex] as AttributeColumnInput, next[index] as AttributeColumnInput];
+      return next;
+    });
+  };
+
+  const setMoveButtonRef = (
+    row: AttributeColumnInput,
+    direction: "up" | "down",
+    element: ButtonProps.Ref | null,
+  ): void => {
+    const current = moveButtons.current.get(row) ?? { up: null, down: null };
+    current[direction] = element;
+    if (current.up === null && current.down === null) {
+      moveButtons.current.delete(row);
+    } else {
+      moveButtons.current.set(row, current);
+    }
   };
 
   const submit = async (): Promise<void> => {
@@ -148,14 +195,34 @@ export function AttributeColumnsModal({
                       }
                       onBlur={() => setTouched(true)}
                     />
-                    <Button
-                      variant="inline-link"
-                      data-testid={`attribute-column-remove-${index}`}
-                      ariaLabel={t.pool.attributeColumns.removeAria(index + 1, row.name)}
-                      onClick={() => setRows((current) => current.filter((_, itemIndex) => itemIndex !== index))}
-                    >
-                      {t.pool.attributeColumns.remove}
-                    </Button>
+                    <SpaceBetween direction="horizontal" size="xxs">
+                      <Button
+                        ref={(element) => setMoveButtonRef(row, "up", element)}
+                        variant="icon"
+                        iconName="angle-up"
+                        disabled={index === 0 || saving}
+                        ariaLabel={t.pool.attributeColumns.moveUpAria(index + 1, row.name)}
+                        data-testid={`attribute-column-move-up-${index}`}
+                        onClick={() => move(index, "up")}
+                      />
+                      <Button
+                        ref={(element) => setMoveButtonRef(row, "down", element)}
+                        variant="icon"
+                        iconName="angle-down"
+                        disabled={index === rows.length - 1 || saving}
+                        ariaLabel={t.pool.attributeColumns.moveDownAria(index + 1, row.name)}
+                        data-testid={`attribute-column-move-down-${index}`}
+                        onClick={() => move(index, "down")}
+                      />
+                      <Button
+                        variant="inline-link"
+                        data-testid={`attribute-column-remove-${index}`}
+                        ariaLabel={t.pool.attributeColumns.removeAria(index + 1, row.name)}
+                        onClick={() => setRows((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                      >
+                        {t.pool.attributeColumns.remove}
+                      </Button>
+                    </SpaceBetween>
                   </SpaceBetween>
                 ))}
                 <Button

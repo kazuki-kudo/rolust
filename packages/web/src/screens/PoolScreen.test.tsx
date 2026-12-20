@@ -424,9 +424,9 @@ describe("属性の項目（Issue #61）", () => {
     expect(screen.getByTestId("delete-user-modal")).toBeTruthy();
   });
 
-  it("「属性の項目を編集」は一覧の列を初期値にモーダルを開き、保存すると通知して一覧を再取得する", async () => {
+  it("「属性の項目を編集」は一覧の列を初期値にモーダルを開き、保存応答の順序を一覧へ反映する", async () => {
     getPool.mockResolvedValue({ pool: poolWithColumns });
-    vi.mocked(api.saveAttributeColumns).mockResolvedValue({ columns: COLUMNS });
+    vi.mocked(api.saveAttributeColumns).mockResolvedValue({ columns: [COLUMNS[1]!, COLUMNS[0]!] });
     await renderScreen();
     getPool.mockClear();
 
@@ -442,7 +442,11 @@ describe("属性の項目（Issue #61）", () => {
       { columnId: "c-name", name: "氏名" },
       { columnId: "c-role", name: "役割" },
     ]);
-    await waitFor(() => expect(getPool).toHaveBeenCalled());
+    const headers = Array.from(screen.getByTestId("pool-users").querySelectorAll("thead th")).map(
+      (header) => header.textContent,
+    );
+    expect(headers.indexOf("役割")).toBeLessThan(headers.indexOf("名前"));
+    expect(getPool).not.toHaveBeenCalled();
     expect(screen.getByText("属性の項目を保存しました")).toBeTruthy();
   });
 
