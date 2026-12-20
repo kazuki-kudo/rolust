@@ -14,6 +14,7 @@ vi.mock("../api-client.js", async (importOriginal) => {
 const saveAttributeColumns = vi.mocked(api.saveAttributeColumns);
 const NAME = { columnId: "c-name", name: "名前" };
 const ROLE = { columnId: "c-role", name: "役割" };
+const DEPARTMENT = { columnId: "c-department", name: "部署" };
 
 type Target = { attributeColumns: { columnId: string; name: string }[] } | null;
 
@@ -30,6 +31,15 @@ function renderModal(pool: Target = { attributeColumns: [NAME, ROLE] }) {
 function input(testId: string): HTMLInputElement {
   const element = screen.getByTestId(testId);
   return (element instanceof HTMLInputElement ? element : element.querySelector("input")) as HTMLInputElement;
+}
+
+function button(testId: string): HTMLButtonElement {
+  const element = screen.getByTestId(testId);
+  return (element instanceof HTMLButtonElement ? element : element.querySelector("button")) as HTMLButtonElement;
+}
+
+function disabled(testId: string): boolean {
+  return button(testId).hasAttribute("disabled");
 }
 
 async function submit(): Promise<void> {
@@ -50,6 +60,81 @@ describe("属性の項目を編集モーダル（Issue #61）", () => {
 
     expect(input("attribute-column-name-0").value).toBe("名前");
     expect(input("attribute-column-name-1").value).toBe("役割");
+  });
+
+  it("列を上下に移動すると、順序を変えて保存する", async () => {
+    saveAttributeColumns.mockResolvedValue({ columns: [ROLE, NAME] });
+    renderModal();
+
+    await act(async () => {
+      fireEvent.click(button("attribute-column-move-up-1"));
+      await Promise.resolve();
+    });
+
+    expect(input("attribute-column-name-0").value).toBe("役割");
+    expect(input("attribute-column-name-1").value).toBe("名前");
+    await submit();
+
+    expect(saveAttributeColumns).toHaveBeenCalledWith([ROLE, NAME]);
+  });
+
+  it("先頭の上移動と末尾の下移動を無効にする", () => {
+    renderModal({ attributeColumns: [NAME, ROLE, DEPARTMENT] });
+
+    expect(disabled("attribute-column-move-up-0")).toBe(true);
+    expect(disabled("attribute-column-move-down-0")).toBe(false);
+    expect(disabled("attribute-column-move-up-1")).toBe(false);
+    expect(disabled("attribute-column-move-down-1")).toBe(false);
+    expect(disabled("attribute-column-move-up-2")).toBe(false);
+    expect(disabled("attribute-column-move-down-2")).toBe(true);
+  });
+
+  it("新規列を移動しても columnId の無い列として送る", async () => {
+    saveAttributeColumns.mockResolvedValue({ columns: [NAME, { columnId: "n1", name: "部署" }, ROLE] });
+    renderModal();
+
+    fireEvent.click(screen.getByTestId("attribute-columns-add"));
+    fireEvent.change(input("attribute-column-name-2"), { target: { value: "部署" } });
+    await act(async () => {
+      fireEvent.click(button("attribute-column-move-up-2"));
+      await Promise.resolve();
+    });
+    await submit();
+
+    expect(saveAttributeColumns).toHaveBeenCalledWith([NAME, { name: "部署" }, ROLE]);
+  });
+
+  it("移動後にキャンセルすると破棄確認を出す", async () => {
+    renderModal();
+
+    fireEvent.click(button("attribute-column-move-up-1"));
+    fireEvent.click(screen.getByTestId("attribute-columns-cancel"));
+
+    expect(screen.getByTestId("attribute-columns-modal").textContent).toContain("破棄");
+  });
+
+  it("移動後の保存失敗でも列順とエラーを保持する", async () => {
+    saveAttributeColumns.mockRejectedValue(new ApiClientError(502, { message: "保存できませんでした", code: "StorageError" }));
+    renderModal();
+
+    fireEvent.click(button("attribute-column-move-up-1"));
+    await submit();
+
+    expect(input("attribute-column-name-0").value).toBe("役割");
+    expect(input("attribute-column-name-1").value).toBe("名前");
+    expect(screen.getByTestId("attribute-columns-modal").textContent).toContain("サーバ内部でエラーが発生しました");
+  });
+
+  it("移動後は同じ列の操作へフォーカスを戻す", async () => {
+    renderModal();
+
+    await act(async () => {
+      button("attribute-column-move-up-1").focus();
+      fireEvent.click(button("attribute-column-move-up-1"));
+      await Promise.resolve();
+    });
+
+    expect(document.activeElement).toBe(button("attribute-column-move-down-0"));
   });
 
   it("名前を変えて保存すると、columnId を保ったまま送り、保存後の列を onSaved に渡す", async () => {

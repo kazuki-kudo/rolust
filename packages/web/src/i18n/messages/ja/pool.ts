@@ -132,6 +132,8 @@ export const pool = {
     description: (max: number) =>
       `IAMユーザごとに値を持てる項目です。最大 ${max} 項目。項目名はプール内で重複できません。`,
     nameAria: (position: number) => `列 ${position} の名前`,
+    moveUpAria: (position: number, name: string) => `項目 ${position}（${name}）を上へ移動`,
+    moveDownAria: (position: number, name: string) => `項目 ${position}（${name}）を下へ移動`,
     remove: "削除",
     removeAria: (position: number, name: string) => `項目 ${position}（${name}）を削除`,
     add: "項目を追加",
