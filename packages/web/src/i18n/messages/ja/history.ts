@@ -12,6 +12,7 @@ export const history = {
   loading: "申請履歴を読み込み中",
   loadErrorHeader: "申請履歴を読み込めませんでした",
   warningAriaLabel: "警告",
+  csvDownload: "申請履歴を CSV でダウンロード",
 
   /** 絞り込み（Issue #109・#117・#145）。 */
   filter: {
@@ -26,6 +27,14 @@ export const history = {
     roleLabel: "対象の IAMロール",
     roleAria: "対象の IAMロールで絞り込む",
     rolePlaceholder: "IAMロール名・AWSアカウントID など",
+    roleSuggestionsLoading: "登録済み IAM ロールを読み込み中",
+    roleSuggestionsEmpty: "一致する登録済み IAM ロールはありません",
+    roleSuggestionsSelected: "選択中",
+    roleSuggestionsEnteredTextLabel: (value: string) => `「${value}」で検索`,
+    roleSuggestionsFilteringResultsText: (matches: number, total: number) =>
+      `候補 ${matches} / ${total} 件`,
+    roleSuggestionsError:
+      "登録済み IAM ロールの候補を読み込めませんでした。自由入力で検索できます。",
     requestIdLabel: "申請 ID（前方一致）",
     requestIdAria: "申請 ID の前方一致で絞り込む",
     matchCount: (shown: number, total: number) => `表示 ${shown} / 全 ${total} 件`,
@@ -75,6 +84,28 @@ export const history = {
     createdBy: "作成者",
     appliedBy: "反映者",
     actions: "操作",
+  },
+
+  csvHeaders: {
+    requestId: "申請 ID",
+    status: "状態",
+    kind: "種別",
+    roleArn: "対象ロール ARN",
+    createdAtUtc: "作成日時 UTC",
+    createdAtLocal: "作成日時 ローカル",
+    appliedAtUtc: "反映日時 UTC",
+    appliedAtLocal: "反映日時 ローカル",
+    createdBy: "作成者",
+    appliedBy: "反映者",
+    addUserArns: "追加 ARN 配列",
+    removeUserArns: "削除 ARN 配列",
+    result: "反映結果",
+    errorCode: "エラーコード",
+    resultMessage: "結果メッセージ",
+  },
+  csvOutcome: {
+    success: "成功",
+    failure: "失敗",
   },
 
   /** 行の詳細（展開部）。ラベルの末尾の空白は、続く値との区切り。 */

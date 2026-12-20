@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { ChangeRequest } from "@rolust/core";
+import type { ChangeRequest, RoleView } from "@rolust/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, ApiClientError } from "../api-client.js";
@@ -29,6 +29,7 @@ vi.mock("../api-client.js", async (importOriginal) => {
     ...actual,
     api: {
       listChangeRequests: vi.fn(),
+      listRoles: vi.fn(),
       discardChangeRequest: vi.fn(),
     },
   };
@@ -70,6 +71,7 @@ const draft: ChangeRequest = {
 };
 
 const listChangeRequests = vi.mocked(api.listChangeRequests);
+const listRoles = vi.mocked(api.listRoles);
 const discardChangeRequest = vi.mocked(api.discardChangeRequest);
 
 /** 一覧の描画を待ち、破棄の確認モーダルを「破棄する」まで進める。 */
@@ -84,11 +86,219 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 9, 6, 12, 0, 0));
   listChangeRequests.mockResolvedValue({ changeRequests: [draft] });
+  listRoles.mockResolvedValue({ roles: [] });
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+function roleOf(accountId: string, roleName: string, displayName: string | null = null): RoleView {
+  return {
+    accountId,
+    roleName,
+    arn: `arn:aws:iam::${accountId}:role/${roleName}`,
+    description: null,
+    displayName,
+    color: null,
+    createdAt: "2026-07-31T10:04:00.000Z",
+    unreflected: null,
+    assignments: { total: 0, pending: 0 },
+  };
+}
+
+function stubObjectUrls() {
+  const createObjectURL = vi.fn((_blob: Blob) => "blob:history-csv");
+  const revokeObjectURL = vi.fn((_url: string) => undefined);
+  class URLStub extends URL {}
+  Object.defineProperties(URLStub, {
+    createObjectURL: { configurable: true, value: createObjectURL },
+    revokeObjectURL: { configurable: true, value: revokeObjectURL },
+  });
+  vi.stubGlobal("URL", URLStub);
+  return { createObjectURL, revokeObjectURL };
+}
+
+describe("申請履歴の対象ロール候補（Issue #289）", () => {
+  it("表示名の入力で候補を出し、選択した ARN の申請だけを表示する", async () => {
+    const production = roleOf("111122223333", "DeployProd", "Production deploy");
+    const audit = roleOf("123456789012", "ReadOnlyAudit");
+    const noHistory = roleOf("222233334444", "UnusedRole");
+    listRoles.mockResolvedValue({ roles: [production, audit, noHistory] });
+    listChangeRequests.mockResolvedValue({
+      changeRequests: [
+        requestOf({ changeRequestId: "cr-production", status: "applied", roleArn: production.arn }),
+        requestOf({ changeRequestId: "cr-audit", status: "applied", roleArn: audit.arn }),
+      ],
+    });
+
+    render(<HistoryScreen highlight={null} />);
+    const input = screen.getByLabelText("対象の IAMロールで絞り込む");
+    fireEvent.focus(input);
+    const initialCandidates = await screen.findAllByRole("option");
+    expect(initialCandidates.some((option) => option.textContent?.includes(noHistory.arn))).toBe(true);
+    fireEvent.change(input, { target: { value: "production" } });
+
+    const candidates = await screen.findAllByRole("option");
+    expect(candidates).toHaveLength(1);
+    const candidate = candidates[0]!;
+    expect(candidate.textContent).toContain(production.arn);
+    fireEvent.keyDown(input, { key: "ArrowDown", code: "ArrowDown", keyCode: 40 });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 13 });
+
+    expect((input as HTMLInputElement).value).toBe(production.arn);
+    expect(screen.getByTestId("history-status-cr-production")).toBeTruthy();
+    expect(screen.queryByTestId("history-status-cr-audit")).toBeNull();
+  });
+
+  it("同名ロールはアカウント ID で候補を見分けて選べる", async () => {
+    const first = roleOf("111122223333", "DeployProd");
+    const second = roleOf("123456789012", "DeployProd");
+    listRoles.mockResolvedValue({ roles: [first, second] });
+    listChangeRequests.mockResolvedValue({
+      changeRequests: [
+        requestOf({ changeRequestId: "cr-first", status: "applied", roleArn: first.arn }),
+        requestOf({ changeRequestId: "cr-second", status: "applied", roleArn: second.arn }),
+      ],
+    });
+
+    render(<HistoryScreen highlight={null} />);
+    const input = screen.getByLabelText("対象の IAMロールで絞り込む");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "123456789012" } });
+
+    const candidate = await screen.findByRole("option", {
+      name: /DeployProd.*123456789012/,
+    });
+    expect(candidate.textContent).toContain(second.arn);
+    fireEvent.keyDown(input, { key: "ArrowDown", code: "ArrowDown", keyCode: 40 });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 13 });
+
+    expect((input as HTMLInputElement).value).toBe(second.arn);
+    expect(screen.getByTestId("history-status-cr-second")).toBeTruthy();
+    expect(screen.queryByTestId("history-status-cr-first")).toBeNull();
+  });
+
+  it("候補取得に失敗してもエラーを示し、自由入力検索を続けられる", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    listRoles.mockRejectedValue(new Error("Role list unavailable"));
+    listChangeRequests.mockResolvedValue({
+      changeRequests: [
+        requestOf({
+          changeRequestId: "cr-billing",
+          status: "applied",
+          roleArn: "arn:aws:iam::111122223333:role/BillingViewer",
+        }),
+        requestOf({
+          changeRequestId: "cr-deploy",
+          status: "applied",
+          roleArn: "arn:aws:iam::123456789012:role/DeployProd",
+        }),
+      ],
+    });
+
+    render(<HistoryScreen highlight={null} />);
+    expect(await screen.findByText(/登録済み IAM ロールの候補を読み込めませんでした/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("対象の IAMロールで絞り込む"), {
+      target: { value: "billing" },
+    });
+
+    expect(screen.getByTestId("history-status-cr-billing")).toBeTruthy();
+    expect(screen.queryByTestId("history-status-cr-deploy")).toBeNull();
+    error.mockRestore();
+  });
+
+  it("登録解除済みロールも候補に無くても自由入力で検索できる", async () => {
+    listRoles.mockResolvedValue({ roles: [roleOf("222233334444", "CurrentRole")] });
+    listChangeRequests.mockResolvedValue({
+      changeRequests: [
+        requestOf({
+          changeRequestId: "cr-legacy",
+          status: "applied",
+          roleArn: "arn:aws:iam::111122223333:role/LegacyBilling",
+        }),
+        requestOf({
+          changeRequestId: "cr-current",
+          status: "applied",
+          roleArn: "arn:aws:iam::222233334444:role/CurrentRole",
+        }),
+      ],
+    });
+
+    render(<HistoryScreen highlight={null} />);
+    await screen.findByTestId("history-status-cr-legacy");
+    fireEvent.change(screen.getByLabelText("対象の IAMロールで絞り込む"), {
+      target: { value: "legacybilling" },
+    });
+
+    expect(screen.getByTestId("history-status-cr-legacy")).toBeTruthy();
+    expect(screen.queryByTestId("history-status-cr-current")).toBeNull();
+  });
+});
+
+describe("申請履歴 CSV ダウンロード（Issue #290）", () => {
+  it("現在の絞り込み結果だけを保存し、クリック後に Blob URL を解放する", async () => {
+    const { createObjectURL, revokeObjectURL } = stubObjectUrls();
+    let downloadName = "";
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloadName = this.download;
+    });
+    listChangeRequests.mockResolvedValue({
+      changeRequests: [
+        requestOf({
+          changeRequestId: "cr-csv-current",
+          status: "applied",
+          roleArn: "arn:aws:iam::111122223333:role/CurrentRole",
+        }),
+        requestOf({
+          changeRequestId: "cr-csv-other",
+          status: "applied",
+          roleArn: "arn:aws:iam::123456789012:role/OtherRole",
+        }),
+      ],
+    });
+
+    render(<HistoryScreen highlight={null} />);
+    await screen.findByTestId("history-status-cr-csv-current");
+    fireEvent.change(screen.getByLabelText("申請 ID の前方一致で絞り込む"), {
+      target: { value: "cr-csv-current" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "申請履歴を CSV でダウンロード" }));
+
+    const blob = createObjectURL.mock.calls[0]?.[0];
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(blob).toBeInstanceOf(Blob);
+    expect(blob?.type).toBe("text/csv;charset=utf-8");
+    expect(downloadName).toBe("change-requests-2026-10-06.csv");
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:history-csv");
+    const text = await blob!.text();
+    expect(text).toContain("cr-csv-current");
+    expect(text).not.toContain("cr-csv-other");
+  });
+
+  it("0 件でも CSV ボタンを使えてヘッダーだけを出力する", async () => {
+    const { createObjectURL } = stubObjectUrls();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    listChangeRequests.mockResolvedValue({ changeRequests: [] });
+
+    render(<HistoryScreen highlight={null} />);
+    await screen.findByTestId("history-empty");
+    const button = screen.getByRole("button", { name: "申請履歴を CSV でダウンロード" });
+
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(button);
+
+    const blob = createObjectURL.mock.calls[0]?.[0];
+    expect(blob).toBeDefined();
+    const text = await blob!.text();
+    expect(text).toContain("申請 ID");
+    expect(text).not.toContain("cr-");
+  });
 });
 
 describe("見出し行（Issue #155）", () => {
@@ -615,6 +825,20 @@ describe("英語の表示（Issue #94）", () => {
       "Applied by",
       "Actions",
     ]);
+  });
+
+  it("CSV の列名が英語になる（Issue #293）", async () => {
+    const { createObjectURL } = stubObjectUrls();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    listChangeRequests.mockResolvedValue({ changeRequests: [ENGLISH_APPLIED] });
+    renderEnglish();
+    await screen.findByTestId("history-status-cr-0146");
+
+    fireEvent.click(screen.getByRole("button", { name: /CSV/ }));
+
+    const text = await createObjectURL.mock.calls[0]![0].text();
+    expect(text.split("\r\n")[0]).toContain("Request ID,Status,Kind,IAM role ARN");
+    expect(text).not.toContain("申請 ID");
   });
 
   it("件数が複数のときは複数形になる", async () => {

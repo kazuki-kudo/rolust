@@ -10,6 +10,8 @@
 
 ### 変更
 
+- 申請履歴の対象ロール検索で、登録済み IAM ロールを表示名・ロール名・アカウント ID・ARN から候補表示して選べるようにした（Issue #289）。自由入力も引き続き使え、候補取得に失敗しても履歴を表示して自由入力検索を続けられる。
+- 申請履歴の現在の絞り込み結果を CSV に出力できるようにした（Issue #290）。詳細情報と ARN 配列を含め、UTC ISO 8601 とブラウザのタイムゾーンによるローカル日時を別列に出力する。UTF-8 BOM 付きで、結果が 0 件でもヘッダーを出力する。ローカル日時は表示言語によらずオフセット付き ISO 8601（例: `2026-12-16T16:28:15+09:00`）で出力する（Issue #293 に関連）。
 - README に英語画面のスクリーンショット 2 枚と、申請から差分確認・反映までのデモ GIF を追加した（Issue #284）。デモは静止プレビューを表示し、クリックすると同じタブで再生する。画像は GitHub の `main` ブランチを指す URL で参照するため Release tarball には含めず、tarball 内の README で表示するにはネットワーク接続が必要。tarball 内の README からは、その時点の `main` の画像が表示される。
 - 手順書の案内（`docs/guide/README.md`）・概要（`overview.md`）・制約（`limitations.md`）・管理対象のロール（`managed-roles.md`）の英語版を、`docs/guide/en/` に追加した（Issue #283）。Release の tarball にも入る。英語版のある手順書は 7 本になった。日本語版が正本。
 - `SECURITY.md` と `CONTRIBUTING.md` を英語版にし、日本語版（正本）を `SECURITY.ja.md`・`CONTRIBUTING.ja.md` に移した（Issue #283）。Release の tarball には `SECURITY.ja.md` も入る。
