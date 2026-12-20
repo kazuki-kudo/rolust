@@ -498,10 +498,16 @@ export function PoolScreen(): React.JSX.Element {
       <AttributeColumnsModal
         pool={attributeColumnsOpen && pool ? pool : null}
         onDismiss={() => setAttributeColumnsOpen(false)}
-        onSaved={() => {
+        onSaved={(savedColumns) => {
           setAttributeColumnsOpen(false);
           setNotice({ text: (m) => m.pool.notices.columnsSaved });
-          reload();
+          patch((current) => ({
+            ...current,
+            pool: {
+              ...current.pool,
+              attributeColumns: savedColumns,
+            },
+          }));
         }}
       />
 

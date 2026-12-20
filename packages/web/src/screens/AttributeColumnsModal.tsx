@@ -112,6 +112,20 @@ export function AttributeColumnsModal({
     });
   };
 
+  const setMoveButtonRef = (
+    row: AttributeColumnInput,
+    direction: "up" | "down",
+    element: ButtonProps.Ref | null,
+  ): void => {
+    const current = moveButtons.current.get(row) ?? { up: null, down: null };
+    current[direction] = element;
+    if (current.up === null && current.down === null) {
+      moveButtons.current.delete(row);
+    } else {
+      moveButtons.current.set(row, current);
+    }
+  };
+
   const submit = async (): Promise<void> => {
     if (!pool) return;
     setTouched(true);
@@ -183,11 +197,7 @@ export function AttributeColumnsModal({
                     />
                     <SpaceBetween direction="horizontal" size="xxs">
                       <Button
-                        ref={(element) => {
-                          const current = moveButtons.current.get(row) ?? { up: null, down: null };
-                          current.up = element;
-                          moveButtons.current.set(row, current);
-                        }}
+                        ref={(element) => setMoveButtonRef(row, "up", element)}
                         variant="icon"
                         iconName="angle-up"
                         disabled={index === 0 || saving}
@@ -196,11 +206,7 @@ export function AttributeColumnsModal({
                         onClick={() => move(index, "up")}
                       />
                       <Button
-                        ref={(element) => {
-                          const current = moveButtons.current.get(row) ?? { up: null, down: null };
-                          current.down = element;
-                          moveButtons.current.set(row, current);
-                        }}
+                        ref={(element) => setMoveButtonRef(row, "down", element)}
                         variant="icon"
                         iconName="angle-down"
                         disabled={index === rows.length - 1 || saving}
