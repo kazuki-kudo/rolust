@@ -9,6 +9,7 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+.e2e/
 
 .env
 .env.local
