@@ -6,6 +6,24 @@ die() {
   exit 1
 }
 
+trial_reset_marker() {
+  printf '%s/.trial-reset-ok\n' "$TRIAL_BASELINE_DIR"
+}
+
+assert_reset_complete() {
+  [[ -f "$(trial_reset_marker)" ]] ||
+    die "trial reset has not completed successfully"
+}
+
+acquire_trial_lock() {
+  local lock_dir="$TRIAL_BASELINE_DIR/.trial-operation.lock"
+  mkdir -p "$TRIAL_BASELINE_DIR"
+  if ! mkdir "$lock_dir" 2>/dev/null; then
+    die "another trial operation is already running"
+  fi
+  trap "rmdir \"$lock_dir\" 2>/dev/null || true" EXIT
+}
+
 require_env() {
   local name=$1
   [[ -n "${!name:-}" ]] || die "$name is required"
@@ -49,6 +67,7 @@ assert_trial_not_active() {
   local now_epoch
   now_epoch=$(date -u +%s)
   (( end_epoch <= now_epoch )) || die "another trial is active"
+  (( end_epoch + 86400 <= now_epoch )) || die "previous trial token grace period is still active"
 }
 
 trial_username() {
@@ -57,6 +76,15 @@ trial_username() {
 
 split_roles() {
   local roles=${TRIAL_ROLE_NAMES:-}
-  [[ -z "$roles" ]] && return 0
+  [[ -n "$roles" ]] || die "TRIAL_ROLE_NAMES is required"
   tr ',' ' ' <<<"$roles"
+}
+
+baseline_file_uri() {
+  local path=$1
+  if command -v cygpath >/dev/null 2>&1; then
+    printf 'file://%s\n' "$(cygpath -m "$path")"
+  else
+    printf 'file://%s\n' "$path"
+  fi
 }

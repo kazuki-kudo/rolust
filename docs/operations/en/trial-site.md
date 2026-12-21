@@ -6,6 +6,7 @@ This runbook is for the **trial-only environment** deployed in dev3-admin.
 
 - The trial lasts three days from its start.
 - Only one trial user may be active at a time.
+- Do not start the next trial until the previous ID-token validity window of 24 hours has passed.
 - Only trial-specific IAM users and roles are in scope.
 - Cognito, DynamoDB, and IAM state is reset after each trial.
 - Production accounts, production roles, and production data are never in scope.
@@ -36,7 +37,7 @@ trial_end_at_parameter_name = "/rolust/trial/end-at"
 auth_mode                   = "cognito"
 ```
 
-Tag only the trial IAM roles with the existing managed-role tag, and configure `allowed_account_ids` to contain only the trial target account. Do not tag the trial site's own execution roles.
+Tag only the trial IAM roles with the existing managed-role tag, and configure `allowed_account_ids` to contain only the trial target account. Do not place non-trial managed-tagged roles in the trial account, and do not tag the trial site's own execution roles.
 
 After Terraform is applied, the SSM `trial_end_at` parameter starts with an expired value. The trial-user script updates it to three days after the start time.
 
@@ -96,9 +97,10 @@ The script:
 - moves the SSM trial end time into the past, blocking new API operations;
 - deletes Cognito users whose usernames begin with `trial-`;
 - clears the trial-only state and change-request tables; and
-- restores the saved IAM trust policies.
+- restores the saved IAM trust policies;
+- creates the reset-success marker only after every step succeeds.
 
-If any step fails, do not start another trial. Record the failed step, verify the target account and resources, and rerun only after the environment is understood.
+If any step fails, do not start another trial. The marker is not created, so record the failed step, verify the target account and resources, and rerun only after the environment is understood.
 
 ## Forms and messages
 

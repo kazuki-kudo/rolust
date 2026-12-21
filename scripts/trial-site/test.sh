@@ -20,7 +20,16 @@ case "$1 $2" in
   "ssm get-parameter")
     printf '%s\n' "${FAKE_TRIAL_END_AT:-1970-01-01T00:00:00Z}"
     ;;
-  "cognito-idp admin-create-user"|"ssm put-parameter")
+  "cognito-idp admin-create-user"|"cognito-idp admin-add-user-to-group"|"ssm put-parameter")
+    printf '%s\n' "${FAKE_AWS_LOG:-}" >>"${FAKE_LOG:?}"
+    ;;
+  "cognito-idp list-users")
+    printf '\n'
+    ;;
+  "dynamodb scan")
+    printf '%s\n' '{"Items":[{"pk":{"S":"POOL#sample"},"sk":{"S":"META"}}]}'
+    ;;
+  "dynamodb delete-item"|"iam update-assume-role-policy")
     printf '%s\n' "${FAKE_AWS_LOG:-}" >>"${FAKE_LOG:?}"
     ;;
   "iam get-role")
@@ -43,9 +52,11 @@ export TRIAL_END_AT_PARAMETER=/rolust/trial/end-at
 export TRIAL_BASELINE_DIR="$TMP_DIR/baseline"
 export TRIAL_STATE_TABLE=sample-state
 export TRIAL_CHANGE_REQUEST_TABLE=sample-change-requests
-export TRIAL_ROLE_NAMES=
+export TRIAL_ROLE_NAMES=trial-role
 export FAKE_LOG="$TMP_DIR/aws.log"
 export FAKE_AWS_LOG=called
+mkdir -p "$TRIAL_BASELINE_DIR"
+touch "$TRIAL_BASELINE_DIR/.trial-reset-ok"
 
 if FAKE_TRIAL_END_AT=2999-12-31T00:00:00Z "$SCRIPT_DIR/create-trial-user.sh" user@example.com >/dev/null 2>&1; then
   printf 'active trial was not rejected\n' >&2
@@ -64,7 +75,21 @@ if FAKE_ACCOUNT_ID=999988887777 FAKE_TRIAL_END_AT=1970-01-01T00:00:00Z \
   exit 1
 fi
 
+if FAKE_TRIAL_END_AT="$(date -u -d '-1 hour' '+%Y-%m-%dT%H:%M:%SZ')" \
+  "$SCRIPT_DIR/create-trial-user.sh" user@example.com >/dev/null 2>&1; then
+  printf 'token grace period was not enforced\n' >&2
+  exit 1
+fi
+
+if env -u TRIAL_ROLE_NAMES FAKE_TRIAL_END_AT=1970-01-01T00:00:00Z \
+  "$SCRIPT_DIR/create-trial-user.sh" user@example.com >/dev/null 2>&1; then
+  printf 'missing role list was not rejected\n' >&2
+  exit 1
+fi
+
 FAKE_TRIAL_END_AT=1970-01-01T00:00:00Z "$SCRIPT_DIR/create-trial-user.sh" user@example.com >/dev/null
 grep -q called "$FAKE_LOG"
+FAKE_TRIAL_END_AT=1970-01-01T00:00:00Z "$SCRIPT_DIR/reset-trial-site.sh" >/dev/null
+[[ -f "$TRIAL_BASELINE_DIR/.trial-reset-ok" ]]
 
 printf 'trial scripts: PASS\n'

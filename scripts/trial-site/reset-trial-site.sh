@@ -11,7 +11,10 @@ require_env TRIAL_EXPECTED_ACCOUNT_ID
 require_env TRIAL_BASELINE_DIR
 require_env TRIAL_STATE_TABLE
 require_env TRIAL_CHANGE_REQUEST_TABLE
+require_env TRIAL_ROLE_NAMES
 check_account
+acquire_trial_lock
+rm -f "$(trial_reset_marker)"
 
 epoch=$(date -u -d '1970-01-01T00:00:00Z' +%s)
 aws_trial ssm put-parameter \
@@ -51,7 +54,7 @@ clear_table() {
     while IFS= read -r key; do
       [[ -z "$key" ]] && continue
       aws_trial dynamodb delete-item --table-name "$table" --key "$key" >/dev/null
-    done < <(jq -c '.Items[] | {pk: .pk.S, sk: .sk.S}' <<<"$response" | tr -d '\r')
+    done < <(jq -c '.Items[] | {pk: .pk, sk: .sk}' <<<"$response" | tr -d '\r')
 
     start_key=$(jq -c '.LastEvaluatedKey // empty' <<<"$response" | tr -d '\r')
     [[ -n "$start_key" ]] || break
@@ -66,9 +69,10 @@ for role_name in $(split_roles); do
   [[ -f "$baseline_file" ]] || die "baseline is missing for IAM role $role_name"
   aws_trial iam update-assume-role-policy \
     --role-name "$role_name" \
-    --policy-document "file://$baseline_file" \
+    --policy-document "$(baseline_file_uri "$baseline_file")" \
     >/dev/null
 done
 
+touch "$(trial_reset_marker)"
 printf 'trial_site_reset=ok\n'
 printf 'reset_epoch=%s\n' "$epoch"
