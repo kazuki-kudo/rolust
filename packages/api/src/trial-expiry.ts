@@ -30,6 +30,15 @@ export function loadTrialEndAtParameterName(env: NodeJS.ProcessEnv = process.env
   return name;
 }
 
+export function isTrialEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  const value = env.ROLUST_TRIAL_ENABLED?.trim();
+  if (value === undefined || value === "false") return false;
+  if (value === "true") return true;
+  throw new ConfigurationError(
+    "環境変数 ROLUST_TRIAL_ENABLED は true または false でなければなりません",
+  );
+}
+
 export function parseTrialEndAt(value: string): Date {
   const trimmed = value.trim();
   if (!UTC_ISO.test(trimmed)) {
@@ -63,6 +72,14 @@ export async function loadTrialEndAt(env: NodeJS.ProcessEnv = process.env): Prom
     if (error instanceof TrialUnavailableError) throw error;
     throw new TrialUnavailableError(awsErrorDetail(error), error);
   }
+}
+
+export async function assertConfiguredTrialActive(
+  env: NodeJS.ProcessEnv = process.env,
+  now: Date = new Date(),
+): Promise<void> {
+  if (!isTrialEnabled(env)) return;
+  assertTrialActive(now, await loadTrialEndAt(env));
 }
 
 export function assertTrialActive(now: Date, trialEndAt: Date): void {

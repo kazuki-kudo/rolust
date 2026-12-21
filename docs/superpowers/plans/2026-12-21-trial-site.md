@@ -83,33 +83,34 @@
 ### Task 2: 全 API Lambda への期限チェック適用
 
 **Files:**
-- Modify: `packages/api/src/lambda/crud.ts`
-- Modify: `packages/api/src/lambda/diff.ts`
-- Modify: `packages/api/src/lambda/apply.ts`
-- Test: 既存の各 Lambda ハンドラテスト
-- Modify: `packages/api/src/config.ts`（共通設定の受け渡しが必要な場合のみ）
+- Modify: `packages/api/src/http.ts`
+- Create: `packages/api/src/http.trial.test.ts`
+- Modify: `packages/api/src/trial-expiry.ts`
+- Modify: `infra/variables.tf`
+- Modify: `infra/lambda.tf`
+- Test: `packages/api/src/http.permission.test.ts`
 
 **Interfaces:**
 - Consumes: Task 1 の `loadTrialEndAt()`、`assertTrialActive()`、`TrialExpiredError`。
 - Produces: 期限切れ時に全 API が同じ `403` の試用期限切れ応答を返し、期限チェック後だけ既存の認証・権限・業務処理へ進む。
 
-- [ ] **Step 1: crud・diff・apply の期限切れテストを書く**
+- [ ] **Step 1: 共通 HTTP 入口の期限切れテストを書く**
 
-  各ハンドラで、期限切れ時に DynamoDB、IAM、差分計算、反映処理を呼ばず、同じ拒否応答になることをテストする。未来の期限では既存の成功経路へ進むことも確認する。
+  共通 `createHandler` に対して、期限切れ時にルートハンドラを呼ばず、同じ拒否応答になることをテストする。共通入口を使う crud・diff・apply 全てへ適用されることを、既存の権限テストと合わせて確認する。
 
 - [ ] **Step 2: テストを実行して失敗を確認する**
 
-  Run: `npm exec vitest run packages/api/src/lambda`
+  Run: `npm exec vitest run packages/api/src/http.trial.test.ts`
 
   Expected: 期限切れリクエストが従来どおり業務処理へ進み、FAIL。
 
-- [ ] **Step 3: 各ハンドラの入口へ共通期限チェックを追加する**
+- [ ] **Step 3: `createHandler` のルート入口へ期限チェックを追加する**
 
-  `actor.ts` の既存の認証主体抽出と責務が混ざらないよう、期限判定は専用モジュールへ閉じ込める。期限切れは既存の API エラー変換パターンで `403` にする。
+  `actor.ts` の既存の認証主体抽出と責務が混ざらないよう、期限判定は専用モジュールへ閉じ込める。`trial_enabled=false` の通常環境は従来どおり通し、試用モードでは期限設定の取得失敗も拒否する。期限切れは `403`、設定取得失敗は `503` にする。
 
 - [ ] **Step 4: テストを実行して成功を確認する**
 
-  Run: `npm exec vitest run packages/api/src/lambda`
+  Run: `npm exec vitest run packages/api/src/http.trial.test.ts packages/api/src/http.permission.test.ts`
 
   Expected: PASS。
 
@@ -122,8 +123,8 @@
 - [ ] **Step 6: コミットする**
 
   ```bash
-  git add packages/api/src/lambda packages/api/src
-  git commit -m "feat: block expired trial API requests"
+  git add packages/api/src/http.ts packages/api/src/http.trial.test.ts packages/api/src/trial-expiry.ts infra/variables.tf infra/lambda.tf
+  git commit -m "feat: block expired trial API requests" -m "Issue: #301"
   ```
 
 ### Task 3: 試用用 IAM 資源と専用環境の Terraform 設定

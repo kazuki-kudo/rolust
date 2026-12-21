@@ -343,6 +343,7 @@ resource "aws_lambda_function" "api" {
       # ユーザの登録を許可するアカウント ID の SSM パラメータ名（Issue #139）。読むのは CRUD だけ（上の `crud_ssm_allowed_accounts`）。
       ROLUST_ALLOWED_ACCOUNT_IDS_PARAMETER = aws_ssm_parameter.allowed_account_ids.name
       # 試用サイトの終了日時。値は運用スクリプトが更新し、API は各リクエストで読む。
+      ROLUST_TRIAL_ENABLED          = tostring(var.trial_enabled)
       ROLUST_TRIAL_END_AT_PARAMETER = aws_ssm_parameter.trial_end_at.name
       # Rolust 自身の実行ロール（Issue #194）。下の `apply_iam_write` の `Sid: DenySelfEscalation` の
       # `Resource` と同じ `local` を参照するので、ポリシーとアプリの判定が食い違わない。

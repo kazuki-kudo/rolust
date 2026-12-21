@@ -92,6 +92,12 @@ variable "trial_end_at_parameter_name" {
   }
 }
 
+variable "trial_enabled" {
+  description = "試用期限を API で強制するか。通常環境は false、試用専用環境は true。"
+  type        = bool
+  default     = false
+}
+
 variable "auth_mode" {
   description = <<-EOT
     管理画面と API の認証方式。導入時に選ぶ。
