@@ -81,6 +81,17 @@ variable "allowed_account_ids_parameter_name" {
   }
 }
 
+variable "trial_end_at_parameter_name" {
+  description = "試用サイトの終了日時（UTC の ISO 8601）を置く SSM パラメータ名。値は運用スクリプトが更新し、Terraform は値を上書きしない。"
+  type        = string
+  default     = "/rolust/trial/end-at"
+
+  validation {
+    condition     = can(regex("^/[A-Za-z0-9_./-]+$", var.trial_end_at_parameter_name))
+    error_message = "trial_end_at_parameter_name は、/ で始まる SSM パラメータ名（英数字と _ . - /）にしてください。"
+  }
+}
+
 variable "auth_mode" {
   description = <<-EOT
     管理画面と API の認証方式。導入時に選ぶ。

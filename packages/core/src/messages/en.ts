@@ -4,6 +4,9 @@ import type { ErrorCatalog } from "./types.js";
 export const errorMessagesEn: ErrorCatalog = {
   "operator.plain": ({ text }) => text,
   "auth.forbidden": ({ need }) => `This action requires the "${need}" permission`,
+  "trial.expired": () => "The trial period has ended",
+  "trial.unavailable": ({ detail }) =>
+    `The trial site is unavailable because its end time could not be checked${detail ? `: ${detail}` : ""}`,
   "route.notFound": ({ method, path }) => `No API matches ${method} ${path}`,
   "server.internal": () => "An internal server error occurred",
   "common.rawDetail": ({ detail }) => detail,

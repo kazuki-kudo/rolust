@@ -15,6 +15,8 @@ export interface ErrorMessageParams {
   /** 運用者向けの文字列（設定不備・移行 CLI）。SPA に届くエラーには使わない。 */
   "operator.plain": { text: string };
   "auth.forbidden": { need: "view" | "edit" | "apply" };
+  "trial.expired": Record<string, never>;
+  "trial.unavailable": { detail: string | null };
   "route.notFound": { method: string; path: string };
   "server.internal": Record<string, never>;
   /** AWS や未知の例外の文をそのまま出す。 */

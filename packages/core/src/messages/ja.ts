@@ -5,6 +5,9 @@ import type { ErrorCatalog } from "./types.js";
 export const errorMessagesJa: ErrorCatalog = {
   "operator.plain": ({ text }) => text,
   "auth.forbidden": ({ need }) => `この操作には「${PERMISSION_LABELS[need]}」の権限が必要です`,
+  "trial.expired": () => "試用期間が終了しています",
+  "trial.unavailable": ({ detail }) =>
+    `試用期間を確認できないため、試用サイトを利用できません${detail ? `: ${detail}` : ""}`,
   "route.notFound": ({ method, path }) => `${method} ${path} に対応する API がありません`,
   "server.internal": () => "サーバ内部でエラーが発生しました",
   "common.rawDetail": ({ detail }) => detail,

@@ -18,6 +18,8 @@ import {
 export const SAMPLE_PARAMS: { [I in ErrorMessageId]: ErrorMessageParams[I] } = {
   "operator.plain": { text: "sample text" },
   "auth.forbidden": { need: "apply" },
+  "trial.expired": {},
+  "trial.unavailable": { detail: "sample detail" },
   "route.notFound": { method: "GET", path: "/x" },
   "server.internal": {},
   "common.rawDetail": { detail: "sample detail" },
