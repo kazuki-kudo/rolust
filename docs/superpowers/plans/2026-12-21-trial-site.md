@@ -132,9 +132,8 @@
 **Files:**
 - Modify: `infra/variables.tf`
 - Modify: `infra/lambda.tf`
-- Modify: 試用環境の IAM 定義を置く既存 Terraform ファイル
 - Test: `infra` の Terraform 検証と既存 plan-guard
-- Test: `.github/scripts/plan-guard.test.sh`（新しい不変条件が必要な場合のみ）
+- Test: `.github/scripts/plan-guard.test.sh`
 
 **Interfaces:**
 - Consumes: Task 1 の SSM パラメータ名と API Lambda の権限。
@@ -154,11 +153,10 @@
 
   Expected: PASS。
 
-- [ ] **Step 4: コミットする**
+- [ ] **Step 4: 既存の Task 1/2 コミットへ含める**
 
   ```bash
-  git add infra .github/scripts/plan-guard.test.sh
-  git commit -m "feat: constrain trial environment IAM resources"
+  # Terraform の変更は Task 1/2 のコミットに含まれるため、追加コミットは作らない。
   ```
 
 ### Task 4: 試用開始・終了・初期化の運用スクリプト
