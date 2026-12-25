@@ -27,10 +27,14 @@ case "$1 $2" in
     printf '\n'
     ;;
   "dynamodb scan")
-    printf '%s\n' '{"Items":[{"pk":{"S":"POOL#sample"},"sk":{"S":"META"}}]}'
+    if [[ "$*" == *"--filter-expression"* ]]; then
+      printf '%s\n' '{"Items":[{"pk":{"S":"POOL#sample"},"sk":{"S":"ASSIGN#user#role"}}]}'
+    else
+      printf '%s\n' '{"Items":[{"pk":{"S":"POOL#sample"},"sk":{"S":"META"}}]}'
+    fi
     ;;
   "dynamodb delete-item"|"iam update-assume-role-policy")
-    printf '%s\n' "${FAKE_AWS_LOG:-}" >>"${FAKE_LOG:?}"
+    printf '%s %s\n' "${FAKE_AWS_LOG:-}" "$*" >>"${FAKE_LOG:?}"
     ;;
   "iam get-role")
     printf '{}\n'
@@ -90,6 +94,15 @@ fi
 FAKE_TRIAL_END_AT=1970-01-01T00:00:00Z "$SCRIPT_DIR/create-trial-user.sh" user@example.com >/dev/null
 grep -q called "$FAKE_LOG"
 FAKE_TRIAL_END_AT=1970-01-01T00:00:00Z "$SCRIPT_DIR/reset-trial-site.sh" >/dev/null
+[[ -f "$TRIAL_BASELINE_DIR/.trial-reset-ok" ]]
+grep -q 'sample-state.*ASSIGN#user#role' "$FAKE_LOG"
+if grep -q 'sample-state.*META' "$FAKE_LOG"; then
+  printf 'state metadata was deleted\n' >&2
+  exit 1
+fi
+rm -f "$TRIAL_BASELINE_DIR/.trial-reset-ok"
+env -u TRIAL_ROLE_NAMES FAKE_TRIAL_END_AT=1970-01-01T00:00:00Z \
+  "$SCRIPT_DIR/reset-trial-site.sh" >/dev/null
 [[ -f "$TRIAL_BASELINE_DIR/.trial-reset-ok" ]]
 
 printf 'trial scripts: PASS\n'

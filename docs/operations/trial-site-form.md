@@ -1,6 +1,14 @@
 # 試用サイト申込みフォーム仕様 / Trial Site Application Form
 
-この仕様を Google Forms または Microsoft Forms に転記する。1つのフォームに日本語と英語を併記し、フォームを分けない。
+公開サービスは Google Forms とする。1つのフォームに日本語と英語を併記し、フォームを分けない。
+
+Google Forms の公開設定は次のとおりとする。
+
+- 回答者を組織内に限定しない（Google アカウントへのログインを要求しない）。
+- Google アカウントのメールアドレスを自動収集しない。連絡先メールアドレスは設問 1 で取得する。
+- 回答の編集は許可しない。
+- 回答の概要と回答データはフォーム管理者だけが閲覧する。
+- 公開後の回答 URL は、試用サイトの案内や README には実値をコミットせず、運用者が管理する公開ページへ設定する。
 
 ## フォームのタイトル / Form title
 
@@ -28,49 +36,12 @@ We review each application and send a Cognito invitation email only after approv
 - 必須 / Required: yes
 - 説明 / Help: 承認された場合の招待先です。 / This address receives the invitation if approved.
 
-### 2. 氏名または表示名 / Name or display name
-
-- 型 / Type: short answer
-- 必須 / Required: yes
-
-### 3. 所属（任意） / Organization (optional)
-
-- 型 / Type: short answer
-- 必須 / Required: no
-
-### 4. 主な利用目的 / Main purpose
-
-- 型 / Type: paragraph
-- 必須 / Required: yes
-- 説明 / Help: 何を確認したいかを書いてください。 / Tell us what you would like to evaluate.
-
-### 5. 希望開始日 / Preferred start date
-
-- 型 / Type: date
-- 必須 / Required: yes
-- 説明 / Help: 承認後に調整する場合があります。 / The date may be adjusted after review.
-
-### 6. 希望言語 / Preferred language
-
-- 型 / Type: single choice
-- 必須 / Required: yes
-- 選択肢 / Options:
-  - 日本語 / Japanese
-  - English
-
-### 7. 利用条件への同意 / Agreement to the trial terms
+### 2. 利用条件への同意 / Agreement to the trial terms
 
 - 型 / Type: checkbox
 - 必須 / Required: yes
 - 選択肢 / Option:
   - `3日間の試用、同時利用者1人、試用専用 IAM 資源のみの利用、試用終了後のデータ・設定初期化に同意します。 / I agree to the three-day trial, the one-user concurrency limit, trial-only IAM resources, and reset of data and settings after the trial.`
-
-### 8. 本番資源を扱わないことへの同意 / Agreement not to use production resources
-
-- 型 / Type: checkbox
-- 必須 / Required: yes
-- 選択肢 / Option:
-  - `実運用アカウント、実運用ロール、実運用データを登録・操作しません。 / I will not register or operate production accounts, roles, or data.`
 
 ## 送信後メッセージ / Confirmation message
 
@@ -84,6 +55,10 @@ Your application has been received. We will review it and send trial-start instr
 
 ## 承認メール / Approval email
 
+これは Google Forms の設定項目ではありません。フォームの回答を確認して承認した後、運用者が申込者のメールアドレスへ手動で送信するメール文面です。
+
+Google Forms から自動送信する設定は行いません。以下の文面をメール本文へコピーして使用します。
+
 ### 日本語
 
 rolust 試用サイトの利用を承認しました。Cognito から届く招待メールの案内に従って初回パスワードを設定してください。試用期間は案内した開始時刻から3日間です。試用専用の IAM 資源だけを使用し、実運用の資源や認証情報は入力しないでください。
@@ -94,6 +69,8 @@ Your rolust trial application has been approved. Follow the Cognito invitation e
 
 ## 却下メール / Rejection email
 
+これも Google Forms の設定項目ではなく、申込みを承認しない場合に運用者が手動で送信するメール文面です。
+
 ### 日本語
 
 今回は試用サイトの利用を承認できませんでした。申込み内容または試用枠の状況について、必要に応じて改めてご案内します。
@@ -103,6 +80,8 @@ Your rolust trial application has been approved. Follow the Cognito invitation e
 We could not approve this trial application at this time. We will contact you again if further information or a later trial slot is available.
 
 ## 終了案内 / End-of-trial message
+
+試用終了時に運用者が手動で送信するメール文面です。Google Forms からは送信しません。
 
 ### 日本語
 

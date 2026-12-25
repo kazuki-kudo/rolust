@@ -36,6 +36,10 @@ ip_allowlist_parameter_name = "/rolust/ip-allowlist"
 # （docs/guide/access-control.md の「認証方式の選択」の 12）。
 # cognito_mfa = "OFF"
 
+# Cognito の招待メールに記載するサイト URL。空文字（既定）なら Cognito の既定招待文を使う。
+# 実 URLは公開リポジトリへ書かず、試用環境の非公開 tfvars だけに設定する。
+# cognito_invite_site_url = "https://example.invalid/"
+
 # Rolust が信頼ポリシーを読み書きしてよい IAM ロールを示す**タグ**。
 #
 # - IAM ポリシーは Resource = `role/*` を取り、`aws:ResourceTag/<key> = <value>` の

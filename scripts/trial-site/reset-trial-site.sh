@@ -11,7 +11,6 @@ require_env TRIAL_EXPECTED_ACCOUNT_ID
 require_env TRIAL_BASELINE_DIR
 require_env TRIAL_STATE_TABLE
 require_env TRIAL_CHANGE_REQUEST_TABLE
-require_env TRIAL_ROLE_NAMES
 check_account
 acquire_trial_lock
 rm -f "$(trial_reset_marker)"
@@ -46,9 +45,13 @@ clear_table() {
       response=$(aws_trial dynamodb scan \
         --table-name "$table" \
         --exclusive-start-key "$start_key" \
+        --projection-expression 'pk, sk' \
         --output json)
     else
-      response=$(aws_trial dynamodb scan --table-name "$table" --output json)
+      response=$(aws_trial dynamodb scan \
+        --table-name "$table" \
+        --projection-expression 'pk, sk' \
+        --output json)
     fi
 
     while IFS= read -r key; do
@@ -61,17 +64,51 @@ clear_table() {
   done
 }
 
-clear_table "$TRIAL_STATE_TABLE"
+clear_assignments() {
+  local table=$1
+  local start_key=""
+  while :; do
+    local response
+    if [[ -n "$start_key" ]]; then
+      response=$(aws_trial dynamodb scan \
+        --table-name "$table" \
+        --exclusive-start-key "$start_key" \
+        --filter-expression 'begins_with(sk, :assignment_prefix)' \
+        --expression-attribute-values '{":assignment_prefix":{"S":"ASSIGN#"}}' \
+        --projection-expression 'pk, sk' \
+        --output json)
+    else
+      response=$(aws_trial dynamodb scan \
+        --table-name "$table" \
+        --filter-expression 'begins_with(sk, :assignment_prefix)' \
+        --expression-attribute-values '{":assignment_prefix":{"S":"ASSIGN#"}}' \
+        --projection-expression 'pk, sk' \
+        --output json)
+    fi
+
+    while IFS= read -r key; do
+      [[ -z "$key" ]] && continue
+      aws_trial dynamodb delete-item --table-name "$table" --key "$key" >/dev/null
+    done < <(jq -c '.Items[] | {pk: .pk, sk: .sk}' <<<"$response" | tr -d '\r')
+
+    start_key=$(jq -c '.LastEvaluatedKey // empty' <<<"$response" | tr -d '\r')
+    [[ -n "$start_key" ]] || break
+  done
+}
+
+clear_assignments "$TRIAL_STATE_TABLE"
 clear_table "$TRIAL_CHANGE_REQUEST_TABLE"
 
-for role_name in $(split_roles); do
-  baseline_file="$TRIAL_BASELINE_DIR/$role_name.json"
-  [[ -f "$baseline_file" ]] || die "baseline is missing for IAM role $role_name"
-  aws_trial iam update-assume-role-policy \
-    --role-name "$role_name" \
-    --policy-document "$(baseline_file_uri "$baseline_file")" \
-    >/dev/null
-done
+if [[ -n "${TRIAL_ROLE_NAMES:-}" ]]; then
+  for role_name in $(split_roles); do
+    baseline_file="$TRIAL_BASELINE_DIR/$role_name.json"
+    [[ -f "$baseline_file" ]] || die "baseline is missing for IAM role $role_name"
+    aws_trial iam update-assume-role-policy \
+      --role-name "$role_name" \
+      --policy-document "$(baseline_file_uri "$baseline_file")" \
+      >/dev/null
+  done
+fi
 
 touch "$(trial_reset_marker)"
 printf 'trial_site_reset=ok\n'

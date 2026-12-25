@@ -8,7 +8,9 @@ This runbook is for the **trial-only environment** deployed in dev3-admin.
 - Only one trial user may be active at a time.
 - Do not start the next trial until the previous ID-token validity window of 24 hours has passed.
 - Only trial-specific IAM users and roles are in scope.
-- Cognito, DynamoDB, and IAM state is reset after each trial.
+- IAM users and roles are reusable fixtures; every role trust policy is reset to deny-all after each trial.
+- Cognito, Rolust assignments, and change-request records are reset after each trial.
+- CloudWatch Logs are retained for troubleshooting and are not part of the audit reset.
 - Production accounts, production roles, and production data are never in scope.
 
 The current rolust implementation has no per-user data namespace. Do not increase the concurrent trial limit.
@@ -27,6 +29,8 @@ Keep the following outside the public repository, in a password manager or the g
 
 The actual `trial_end_at` value is stored in AWS Systems Manager Parameter Store.
 
+The Cognito invitation email includes the trial site URL from the private Terraform variable `cognito_invite_site_url`. Never put the real URL in the public tfvars example. The invitation also includes the username, temporary password, and a first-login password-change instruction.
+
 ## Initial environment setup
 
 Set the following in the Terraform configuration for the trial-only environment:
@@ -38,6 +42,8 @@ auth_mode                   = "cognito"
 ```
 
 Tag only the trial IAM roles with the existing managed-role tag, and configure `allowed_account_ids` to contain only the trial target account. Do not place non-trial managed-tagged roles in the trial account, and do not tag the trial site's own execution roles.
+
+Create 20 fixed trial IAM users and 10 fixed trial IAM roles, and register them in Rolust as the initial state. The initial matrix (Assignments) is empty. Each role starts with a deny-all trust policy: no principal is allowed to call `sts:AssumeRole`. List every role in `TRIAL_ROLE_NAMES`, and store its deny-all policy in `TRIAL_BASELINE_DIR/<role-name>.json`. The reset does not delete IAM users, roles, or their permission policies.
 
 After Terraform is applied, the SSM `trial_end_at` parameter starts with an expired value. The trial-user script updates it to three days after the start time.
 
@@ -64,7 +70,7 @@ export TRIAL_END_AT_PARAMETER=/rolust/trial/end-at
 export TRIAL_BASELINE_DIR=<private-baseline-directory>
 export TRIAL_STATE_TABLE=<trial-state-table>
 export TRIAL_CHANGE_REQUEST_TABLE=<trial-change-request-table>
-export TRIAL_ROLE_NAMES=<trial-role-name-1,trial-role-name-2>
+export TRIAL_ROLE_NAMES=<all-reusable-trial-role-names-comma-separated>
 ```
 
 Run the following command and enter the applicant's email address at the prompt:
@@ -96,11 +102,22 @@ The script:
 
 - moves the SSM trial end time into the past, blocking new API operations;
 - deletes Cognito users whose usernames begin with `trial-`;
-- clears the trial-only state and change-request tables; and
-- restores the saved IAM trust policies;
+- clears only Assignment items from the trial state table, preserving the registered users, roles, and pool settings;
+- clears the change-request table; these are the Rolust audit and pending-request records;
+- applies the saved deny-all trust policy to every role listed in `TRIAL_ROLE_NAMES`;
+- does not delete IAM users, IAM roles, permission policies, or CloudWatch Logs;
 - creates the reset-success marker only after every step succeeds.
 
 If any step fails, do not start another trial. The marker is not created, so record the failed step, verify the target account and resources, and rerun only after the environment is understood.
+
+## Start the next trial
+
+After a successful reset, reuse the IAM fixtures and the Rolust user/role registrations:
+
+1. Run `create-trial-user.sh` to create a new Cognito trial user.
+2. Sign in as that trial user.
+3. Confirm that Rolust lists the initial 20 users and 10 roles.
+4. Because every trust policy is deny-all, confirm that there are zero Assignment or matrix entries.
 
 ## Forms and messages
 

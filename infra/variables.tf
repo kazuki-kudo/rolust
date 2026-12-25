@@ -139,6 +139,17 @@ variable "cognito_mfa" {
   }
 }
 
+variable "cognito_invite_site_url" {
+  description = "Cognito 管理者招待メールに記載するサイト URL。空文字なら Cognito の既定招待文を使う。公開リポジトリへ実 URLを書かない。"
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.cognito_invite_site_url == "" || can(regex("^https://[^[:space:]]+$", var.cognito_invite_site_url))
+    error_message = "cognito_invite_site_url は空文字、または https:// で始まる URL にしてください。"
+  }
+}
+
 variable "auth_mode_parameter_name" {
   description = <<-EOT
     認証方式を置く SSM パラメータ名（String。値は `basic` または `cognito`）。
