@@ -154,6 +154,31 @@ describe("申請履歴の対象ロール候補（Issue #289）", () => {
     expect(screen.queryByTestId("history-status-cr-audit")).toBeNull();
   });
 
+  it("候補を選ぶと、ARN が前方一致する別のロールの申請は混ざらない（Issue #309）", async () => {
+    const deploy = roleOf("111122223333", "Deploy", "Short name");
+    const deployProd = roleOf("111122223333", "DeployProd", "Long name");
+    listRoles.mockResolvedValue({ roles: [deploy, deployProd] });
+    listChangeRequests.mockResolvedValue({
+      changeRequests: [
+        requestOf({ changeRequestId: "cr-deploy", status: "applied", roleArn: deploy.arn }),
+        requestOf({ changeRequestId: "cr-deploy-prod", status: "applied", roleArn: deployProd.arn }),
+      ],
+    });
+
+    render(<HistoryScreen highlight={null} />);
+    await screen.findByTestId("history-status-cr-deploy-prod");
+    const input = screen.getByLabelText("対象の IAMロールで絞り込む");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "short name" } });
+    expect(await screen.findAllByRole("option")).toHaveLength(1);
+    fireEvent.keyDown(input, { key: "ArrowDown", code: "ArrowDown", keyCode: 40 });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 13 });
+
+    expect((input as HTMLInputElement).value).toBe(deploy.arn);
+    expect(screen.getByTestId("history-status-cr-deploy")).toBeTruthy();
+    expect(screen.queryByTestId("history-status-cr-deploy-prod")).toBeNull();
+  });
+
   it("同名ロールはアカウント ID で候補を見分けて選べる", async () => {
     const first = roleOf("111122223333", "DeployProd");
     const second = roleOf("123456789012", "DeployProd");
@@ -279,6 +304,28 @@ describe("申請履歴 CSV ダウンロード（Issue #290）", () => {
     const text = await blob!.text();
     expect(text).toContain("cr-csv-current");
     expect(text).not.toContain("cr-csv-other");
+  });
+
+  it("読み込みが終わるまで CSV ボタンを無効にする（Issue #309）", async () => {
+    const { createObjectURL } = stubObjectUrls();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    let finish: (value: { changeRequests: ChangeRequest[] }) => void = () => undefined;
+    listChangeRequests.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const csvButton = (): HTMLButtonElement =>
+      screen.getByRole("button", { name: "申請履歴を CSV でダウンロード" });
+
+    render(<HistoryScreen highlight={null} />);
+    expect(csvButton().disabled).toBe(true);
+    fireEvent.click(csvButton());
+    expect(createObjectURL).not.toHaveBeenCalled();
+
+    finish({ changeRequests: [draft] });
+    await screen.findByTestId(`history-status-${CR_ID}`);
+    expect(csvButton().disabled).toBe(false);
   });
 
   it("0 件でも CSV ボタンを使えてヘッダーだけを出力する", async () => {

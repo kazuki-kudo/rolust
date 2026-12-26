@@ -84,6 +84,10 @@ jobs:
       - name: Unit tests + カバレッジ計測
         run: npm run test:coverage
 
+      # Vitest の対象外（node:test）なので、ここで走らせる（Issue #309）。
+      - name: E2E の起動スクリプトの回帰テスト
+        run: node --test scripts/run-e2e.test.mjs
+
       # E2E は固定 API 応答を使い、AWS 資格情報も AI モデルも必要としない。
       - name: Chromium を用意する
         run: npm exec -- e2e-web install chromium --with-deps

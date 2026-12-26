@@ -114,6 +114,23 @@ describe("filterRequests", () => {
     expect(ids("nothing")).toEqual([]);
   });
 
+  it("登録済みロールの ARN と同じ入力は完全一致、それ以外は部分一致で絞る（Issue #309）", () => {
+    const arn = "arn:aws:iam::111122223333:role/Deploy";
+    const deploy = requestOf("deploy", { roleArn: arn });
+    const deployProd = requestOf("deploy-prod", { roleArn: `${arn}Prod` });
+    const registered = new Set([arn, `${arn}Prod`]);
+
+    const ids = (role: string, arns?: ReadonlySet<string>): string[] =>
+      filterRequests([deploy, deployProd], { ...NO_CONDITIONS, role }, arns)
+        .map((r) => r.changeRequestId)
+        .sort();
+
+    expect(ids(arn, registered)).toEqual(["deploy"]);
+    expect(ids(` ${arn} `, registered)).toEqual(["deploy"]);
+    expect(ids("Deploy", registered)).toEqual(["deploy", "deploy-prod"]);
+    expect(ids(arn)).toEqual(["deploy", "deploy-prod"]); // 候補を取得できないときは部分一致
+  });
+
   it("申請 ID は前方一致で、`cr-` の有無と大文字小文字を問わず、前後の空白は除く（Issue #145）", () => {
     const first = requestOf("cr-ccb630aa-1111-4222-8333-444455556666");
     const second = requestOf("cr-ccb7ffff-1111-4222-8333-444455556666");

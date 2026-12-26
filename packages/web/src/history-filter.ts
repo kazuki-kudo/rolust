@@ -22,7 +22,7 @@ export interface HistoryConditions {
   range: DateRange | null;
   /** 反映日（`appliedAt`）の範囲（Issue #117）。反映日の無い行（下書き・破棄）は、範囲を指定したら除外する。 */
   appliedRange: DateRange | null;
-  /** 対象の IAMロール。`roleArn` の部分一致（ロール名・パス・AWSアカウントID）。 */
+  /** 対象の IAMロール。登録済みロールの ARN と同じなら完全一致、それ以外は `roleArn` の部分一致。 */
   role: string;
   /** 申請 ID（Issue #145）。前方一致。`cr-` の有無・大文字小文字を問わない。 */
   requestId: string;
@@ -125,12 +125,23 @@ function matchesRequestId(changeRequestId: string, query: string): boolean {
   return id.startsWith(query) || id.replace(/^cr-/, "").startsWith(query);
 }
 
-/** 条件に合う申請を、作成日の新しい順で返す。条件どうしは AND。 */
+const NO_ROLE_ARNS: ReadonlySet<string> = new Set();
+
+/**
+ * 条件に合う申請を、作成日の新しい順で返す。条件どうしは AND。
+ *
+ * @param registeredRoleArns 登録済みロールの ARN。`conditions.role` がこのどれかと同じなら、
+ *   候補から選んだものとみなして完全一致で絞る。部分一致のままだと、`role/Deploy` を選んだときに
+ *   `role/DeployProd` の申請も混ざる（Issue #309）。
+ */
 export function filterRequests(
   requests: readonly ChangeRequest[],
   conditions: HistoryConditions,
+  registeredRoleArns: ReadonlySet<string> = NO_ROLE_ARNS,
 ): ChangeRequest[] {
-  const role = conditions.role.trim().toLowerCase();
+  const roleInput = conditions.role.trim();
+  const exactRole = registeredRoleArns.has(roleInput);
+  const role = roleInput.toLowerCase();
   const requestId = conditions.requestId.trim().toLowerCase();
   const created = boundaries(conditions.range);
   const applied = boundaries(conditions.appliedRange);
@@ -138,7 +149,9 @@ export function filterRequests(
   return requests
     .filter((request) => {
       if (conditions.status !== "all" && request.status !== conditions.status) return false;
-      if (role !== "" && !request.roleArn.toLowerCase().includes(role)) return false;
+      if (exactRole) {
+        if (request.roleArn !== roleInput) return false;
+      } else if (role !== "" && !request.roleArn.toLowerCase().includes(role)) return false;
       if (requestId !== "" && !matchesRequestId(request.changeRequestId, requestId)) return false;
       if (!CREATED_RANGE_EXEMPT.has(request.status) && !inRange(request.createdAt, created)) {
         return false;
