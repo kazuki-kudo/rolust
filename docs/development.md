@@ -30,6 +30,7 @@ npm run test:coverage   # カバレッジの計測（合否ゲートではない
 npm exec -- e2e-web install chromium --with-deps # Linux / CI の E2E 用 Chromium（初回・環境構築時）
 npm exec -- e2e-web install chromium             # Windows の Git Bash 用 Chromium（初回・環境構築時）
 npm run test:e2e    # e2e.com の E2E スモークテスト（AWS 接続なし）
+node --test scripts/run-e2e.test.mjs   # E2E の起動スクリプトの回帰テスト（Issue #309）
 npm run build       # Lambda バンドル + SPA ビルド
 
 npm run dev --workspace @rolust/web    # SPA の開発サーバ

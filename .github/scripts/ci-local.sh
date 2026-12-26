@@ -190,6 +190,7 @@ job_node() {
     "npm run lint" \
     "npm run typecheck" \
     "npm run test:coverage" \
+    "node --test scripts/run-e2e.test.mjs" \
     "npm exec -- e2e-web install chromium" \
     "npm run test:e2e" \
     "npm run build" || return

@@ -155,6 +155,10 @@ export function HistoryScreen({
         : [],
     [roleState.state],
   );
+  const registeredRoleArns = useMemo(
+    () => new Set(roleOptions.map((option) => option.value)),
+    [roleOptions],
+  );
 
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [appliedRange, setAppliedRange] = useState<DateRangePickerProps.AbsoluteValue | null>(null);
@@ -198,7 +202,10 @@ export function HistoryScreen({
     [filter, range, appliedRange, role, requestId],
   );
   const filtered = hasConditions(conditions, toDateRange(defaultRange));
-  const items = useMemo(() => filterRequests(all, conditions), [all, conditions]);
+  const items = useMemo(
+    () => filterRequests(all, conditions, registeredRoleArns),
+    [all, conditions, registeredRoleArns],
+  );
 
   const clearConditions = (): void => {
     setFilter(NO_CONDITIONS.status);
@@ -329,7 +336,12 @@ export function HistoryScreen({
             stickyHeader
             header={
               <Box float="right">
-                <Button iconName="download" onClick={downloadCsv}>
+                {/* 読み込み中の `items` は空なので、押せると 0 件と見分けのつかない CSV が出る（Issue #309）。 */}
+                <Button
+                  iconName="download"
+                  disabled={state.status !== "success"}
+                  onClick={downloadCsv}
+                >
                   {h.csvDownload}
                 </Button>
               </Box>

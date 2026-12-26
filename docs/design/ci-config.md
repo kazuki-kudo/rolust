@@ -10,7 +10,7 @@
 > - **未決**: なし（下の「既知の古い記述（未訂正）」は、今回の範囲外として残した）。
 > - **Node のマトリクスの訂正**（Issue #238 により 2026-11-03 追記）: Lambda と Lambda@Edge の実行環境を `nodejs24.x` に上げたため、`node` ジョブのマトリクスを 22 / 24 から 24 のみに絞った。D-5・§ ジョブ構成の図と Text fallback・§ Node の下限を別ジョブにした理由 の該当箇所に、同じ来歴を付けた。この時点では下限 20.19 の `build-floor`（D-6）は変えていなかった（次の注記で廃止した）。
 > - **`build-floor` の廃止**（Issue #248 により 2026-11-03 追記）: 実行環境・CI・Release が Node 24 にそろったため、Node の下限も 24 に上げ（`package.json` の `engines`、`docs/guide/setup.md`）、下限を別に確かめる `build-floor` ジョブ（D-6）を廃止した。D-6・§ ジョブ構成の図と Text fallback・§ Node の下限を別ジョブにした理由・§ 未決事項 1 の該当箇所に、同じ来歴を付けた。ID は変えていない。
-> - **E2E スモークテスト**（Issue #291 により 2026-12-19 追記）: `node` ジョブに e2e.com の Chromium テストを追加した。AI/外部認証/AWS を使わず、テスト専用 API 応答と画面遷移だけを検証する。CI と `ci-local.sh node` の双方で同じブラウザ導入・テストコマンドを実行する（D-7・§ ジョブ構成・Text fallback）。
+> - **E2E スモークテスト**（Issue #291 により 2026-12-19 追記）: `node` ジョブに e2e.com の Chromium テストを追加した。AI/外部認証/AWS を使わず、テスト専用 API 応答と画面遷移だけを検証する。CI と `ci-local.sh node` の双方で同じブラウザ導入・テストコマンドを実行する（D-7・§ ジョブ構成・Text fallback）。（Issue #309 により 2026-12-26 追記: 起動スクリプトの回帰テスト `node --test scripts/run-e2e.test.mjs` も同じジョブで走らせる。Vitest の対象外のため）
 > - **試用サイトのスクリプトのテスト**（Issue #307 により 2026-12-26 追記）: `release-artifacts` ジョブに `scripts/trial-site/test.sh` を足した。偽の AWS CLI を使い、AWS の資格情報は要らない。ジョブの数は変わらない。
 >
 > **既知の古い記述（未訂正。今回の範囲外）**: 「6 ジョブ」「7 ジョブ」の数（現在は 7 ジョブで、`ci.yml` が正本。`cicd-pipeline.md` § CI 側への影響 の表も 7 ジョブの時点のもの）、§ 注意点 5 と 7 の `cd.yml`（Issue #181 で廃止した。経緯は `cd-config.md`）。触れる作業が、実装と照合してから直す。
