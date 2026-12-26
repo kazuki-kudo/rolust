@@ -60,6 +60,16 @@ export function principalsOfStatement(
   const refs: PrincipalRef[] = [];
   for (const kind of PRINCIPAL_KINDS) {
     for (const raw of readPrincipalList(principal[kind])) {
+      if (kind === "AWS" && raw.trim() === "*") {
+        refs.push({
+          kind: "Wildcard",
+          value: "*",
+          statementIndex,
+          sid,
+          effect,
+        });
+        continue;
+      }
       refs.push({
         kind,
         value: kind === "AWS" ? normalizeAwsPrincipal(raw) : raw.trim(),
