@@ -46,8 +46,8 @@ resource "aws_cognito_user_pool" "admin" {
       for_each = var.cognito_invite_site_url == "" ? [] : [var.cognito_invite_site_url]
       content {
         email_subject = "Rolust Trial Site Login Information"
-        email_message  = "Welcome to the Rolust trial site.<br>Please change the temporary password when you sign in for the first time.<br><br>Rolust 試用サイトへようこそ。<br>初回ログイン時に初期パスワードを変更してください。<br><br>User ID: {username}<br>Temporary password: {####}<br>Site URL: ${invite_message_template.value}"
-        sms_message    = "Rolust user {username}, temporary password: {####}"
+        email_message = "Welcome to the Rolust trial site.<br>Please change the temporary password when you sign in for the first time.<br><br>Rolust 試用サイトへようこそ。<br>初回ログイン時に初期パスワードを変更してください。<br><br>User ID: {username}<br>Temporary password: {####}<br>Site URL: ${invite_message_template.value}"
+        sms_message   = "Rolust user {username}, temporary password: {####}"
       }
     }
   }
