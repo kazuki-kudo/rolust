@@ -39,6 +39,7 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration   # �
 ./.github/scripts/agent-rules-parity.sh                              # 規則ファイル（.claude/rules/）と Copilot CLI の入口の対応（paths と applyTo の一致など。Issue #276）
 ./.github/scripts/agent-rules-parity.test.sh                         # その検査の回帰テスト
 ./cloudformation/target-roles.test.sh                                # ターゲット側ロールのテンプレートの不変条件（PyYAML のある Python が要る。PYTHON= で指す）
+./scripts/trial-site/test.sh                                         # 試用サイトの運用スクリプトの回帰テスト（偽の AWS CLI。Issue #307）
 ./.github/scripts/protected-values-guard.sh                          # 保護値の検査（追跡ファイルと起点以降の履歴・メッセージ。gitleaks 8.30.1 が要る。Issue #177）
 ./.github/scripts/protected-values-guard.test.sh                     # 保護値の検査の回帰テスト
 (cd infra && terraform fmt -check -recursive && terraform init -backend=false && terraform validate)

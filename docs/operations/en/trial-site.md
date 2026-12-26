@@ -83,6 +83,7 @@ The script:
 
 - verifies the target AWS account through STS;
 - refuses to start while another trial is active;
+- refuses to start until 24 hours have passed since the last reset completed;
 - saves baseline IAM trust policies if they are not already saved;
 - creates a random Cognito username beginning with `trial-`;
 - sends the Cognito invitation email; and
@@ -106,7 +107,9 @@ The script:
 - clears the change-request table; these are the Rolust audit and pending-request records;
 - applies the saved deny-all trust policy to every role listed in `TRIAL_ROLE_NAMES`;
 - does not delete IAM users, IAM roles, permission policies, or CloudWatch Logs;
-- creates the reset-success marker only after every step succeeds.
+- records the completion time as the SSM trial end time and creates the reset-success marker only after every step succeeds.
+
+The next trial can start 24 hours after the completion time. The script prints that time as `next_trial_available_at`. The wait is counted from the completion of the reset, not from the trial end time, because new ID tokens can be obtained until the user is deleted. Running the reset again restarts the wait. If you run the reset right after building the environment, the first trial also has to wait 24 hours.
 
 If any step fails, do not start another trial. The marker is not created, so record the failed step, verify the target account and resources, and rerun only after the environment is understood.
 
@@ -114,7 +117,7 @@ If any step fails, do not start another trial. The marker is not created, so rec
 
 After a successful reset, reuse the IAM fixtures and the Rolust user/role registrations:
 
-1. Run `create-trial-user.sh` to create a new Cognito trial user.
+1. After the `next_trial_available_at` time has passed, run `create-trial-user.sh` to create a new Cognito trial user.
 2. Sign in as that trial user.
 3. Confirm that Rolust lists the initial 20 users and 10 roles.
 4. Because every trust policy is deny-all, confirm that there are zero Assignment or matrix entries.
@@ -129,4 +132,4 @@ The bilingual form fields, consent text, and approval, rejection, start, and end
 bash scripts/trial-site/test.sh
 ```
 
-This uses a fake AWS CLI and does not connect to a real AWS account. It checks syntax, rejection while another trial is active, and the basic successful creation path.
+This uses a fake AWS CLI and does not connect to a real AWS account. It checks syntax, rejection while another trial is active, the 24-hour wait after a reset, a failed reset, and the basic successful creation path. The `release-artifacts` CI job also runs it.

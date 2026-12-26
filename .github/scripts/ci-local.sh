@@ -252,6 +252,7 @@ job_release_artifacts() {
     "cfn-lint cloudformation/target-roles.yaml" \
     "./cloudformation/target-roles.test.sh" \
     "./.github/scripts/release.test.sh" \
+    "./scripts/trial-site/test.sh" \
     "./.github/scripts/guide-parity.test.sh" \
     "./.github/scripts/guide-parity.sh" \
     "./.github/scripts/agent-rules-parity.test.sh" \
