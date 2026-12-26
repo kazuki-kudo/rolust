@@ -85,6 +85,17 @@ describe("管理外 principal の検出（FR-4.2）", () => {
     expect(findUnmanagedPrincipals(policy, [AYAKA])).toEqual([]);
   });
 
+  it("AWS 形式の Deny ワイルドカードも管理外として警告しない", () => {
+    const policy: TrustPolicyDocument = {
+      Version: "2012-10-17",
+      Statement: [
+        { Effect: "Deny", Principal: { AWS: "*" }, Action: "sts:AssumeRole" },
+      ],
+    };
+
+    expect(findUnmanagedPrincipals(policy, [AYAKA])).toEqual([]);
+  });
+
   it("Issue #16: Sid が RolustPlaceholder の Statement は Rolust 自身のものであり、管理外に数えない", () => {
     const policy: TrustPolicyDocument = {
       Version: "2012-10-17",
