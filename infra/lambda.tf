@@ -258,6 +258,17 @@ resource "aws_ssm_parameter" "allowed_account_ids" {
   }
 }
 
+resource "aws_ssm_parameter" "trial_end_at" {
+  name        = var.trial_end_at_parameter_name
+  description = "Rolust 試用サイトの終了日時（UTC の ISO 8601）。値は運用スクリプトが更新する。"
+  type        = "String"
+  value       = "1970-01-01T00:00:00Z"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
 # CRUD だけが、許可リストを読む（ユーザの登録・ロールの登録時の取り込みは CRUD 系統。Diff・Apply は登録しない）。
 # 読むのは、このパラメータ 1 件だけ。SSM は String なので kms:Decrypt は要らない。
 resource "aws_iam_role_policy" "crud_ssm_allowed_accounts" {
@@ -271,6 +282,23 @@ resource "aws_iam_role_policy" "crud_ssm_allowed_accounts" {
       Effect   = "Allow"
       Action   = "ssm:GetParameter"
       Resource = aws_ssm_parameter.allowed_account_ids.arn
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "lambda_ssm_trial_end_at" {
+  for_each = local.lambda_functions
+
+  name = "ssm-read-trial-end-at"
+  role = aws_iam_role.lambda[each.key].id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "ReadTrialEndAt"
+      Effect   = "Allow"
+      Action   = "ssm:GetParameter"
+      Resource = aws_ssm_parameter.trial_end_at.arn
     }]
   })
 }
@@ -314,6 +342,9 @@ resource "aws_lambda_function" "api" {
       ROLUST_AUTH_MODE = var.auth_mode
       # ユーザの登録を許可するアカウント ID の SSM パラメータ名（Issue #139）。読むのは CRUD だけ（上の `crud_ssm_allowed_accounts`）。
       ROLUST_ALLOWED_ACCOUNT_IDS_PARAMETER = aws_ssm_parameter.allowed_account_ids.name
+      # 試用サイトの終了日時。値は運用スクリプトが更新し、API は各リクエストで読む。
+      ROLUST_TRIAL_ENABLED          = tostring(var.trial_enabled)
+      ROLUST_TRIAL_END_AT_PARAMETER = aws_ssm_parameter.trial_end_at.name
       # Rolust 自身の実行ロール（Issue #194）。下の `apply_iam_write` の `Sid: DenySelfEscalation` の
       # `Resource` と同じ `local` を参照するので、ポリシーとアプリの判定が食い違わない。
       # ロールの登録（`POST /roles`）が、これらのロールを登録時に拒否する（反映まで進んでから

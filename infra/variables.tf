@@ -81,6 +81,23 @@ variable "allowed_account_ids_parameter_name" {
   }
 }
 
+variable "trial_end_at_parameter_name" {
+  description = "試用サイトの終了日時（UTC の ISO 8601）を置く SSM パラメータ名。値は運用スクリプトが更新し、Terraform は値を上書きしない。"
+  type        = string
+  default     = "/rolust/trial/end-at"
+
+  validation {
+    condition     = can(regex("^/[A-Za-z0-9_./-]+$", var.trial_end_at_parameter_name))
+    error_message = "trial_end_at_parameter_name は、/ で始まる SSM パラメータ名（英数字と _ . - /）にしてください。"
+  }
+}
+
+variable "trial_enabled" {
+  description = "試用期限を API で強制するか。通常環境は false、試用専用環境は true。"
+  type        = bool
+  default     = false
+}
+
 variable "auth_mode" {
   description = <<-EOT
     管理画面と API の認証方式。導入時に選ぶ。
@@ -119,6 +136,17 @@ variable "cognito_mfa" {
   validation {
     condition     = contains(["OFF", "OPTIONAL", "ON"], var.cognito_mfa)
     error_message = "cognito_mfa は \"OFF\"・\"OPTIONAL\"・\"ON\" のどれかにしてください。"
+  }
+}
+
+variable "cognito_invite_site_url" {
+  description = "Cognito 管理者招待メールに記載するサイト URL。空文字なら Cognito の既定招待文を使う。公開リポジトリへ実 URLを書かない。"
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.cognito_invite_site_url == "" || can(regex("^https://[^[:space:]]+$", var.cognito_invite_site_url))
+    error_message = "cognito_invite_site_url は空文字、または https:// で始まる URL にしてください。"
   }
 }
 

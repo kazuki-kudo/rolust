@@ -55,6 +55,7 @@ export function findUnmanagedPrincipals(
 
   return listPrincipals(document)
     .filter((ref) => ref.sid !== ROLUST_PLACEHOLDER_SID)
+    .filter((ref) => !(ref.kind === "Wildcard" && ref.effect === "Deny"))
     .filter((ref) => !(ref.kind === "AWS" && managed.has(ref.value)))
     .map((ref) => ({
       kind: ref.kind,

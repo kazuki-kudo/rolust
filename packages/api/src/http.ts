@@ -5,6 +5,7 @@ import { localized, permissionFromGroups, permits, ValidationError } from "@rolu
 import { readActor, readGroups } from "./actor.js";
 import { loadAuthMode, type AuthMode } from "./config.js";
 import { ForbiddenError, RouteNotFoundError, toErrorResponse } from "./errors.js";
+import { assertConfiguredTrialActive } from "./trial-expiry.js";
 
 /**
  * 最小限の HTTP ルータ。
@@ -98,6 +99,8 @@ export function createHandler(routes: Route[]) {
         if (route.method !== method) continue;
         const params = match(route.segments, segments);
         if (!params) continue;
+
+        await assertConfiguredTrialActive();
 
         // 権限の判定は、ハンドラ（AWS・DynamoDB を呼ぶ）より前。足りなければ何にも触れずに 403 にする。
         const permission = resolvePermission(event.headers, loadAuthMode());
