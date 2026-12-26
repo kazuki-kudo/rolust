@@ -13,18 +13,36 @@ bash -n "$SCRIPT_DIR/lib/common.sh"
 cat >"$TMP_DIR/aws" <<'AWS'
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ "$1 $2" == "${FAKE_FAIL:-}" ]]; then
+  exit 1
+fi
 case "$1 $2" in
   "sts get-caller-identity")
     printf '%s\n' "${FAKE_ACCOUNT_ID:-111122223333}"
     ;;
   "ssm get-parameter")
-    printf '%s\n' "${FAKE_TRIAL_END_AT:-1970-01-01T00:00:00Z}"
+    if [[ -n "${FAKE_TRIAL_END_AT:-}" ]]; then
+      printf '%s\n' "$FAKE_TRIAL_END_AT"
+    else
+      cat "${FAKE_SSM_VALUE:?}"
+    fi
     ;;
-  "cognito-idp admin-create-user"|"cognito-idp admin-add-user-to-group"|"ssm put-parameter")
+  "ssm put-parameter")
+    while [[ $# -gt 0 ]]; do
+      if [[ "$1" == "--value" ]]; then
+        printf '%s\n' "$2" >"${FAKE_SSM_VALUE:?}"
+      fi
+      shift
+    done
+    ;;
+  "cognito-idp admin-delete-user")
+    printf '%s\n' "$*" >>"${FAKE_LOG:?}"
+    ;;
+  "cognito-idp admin-create-user"|"cognito-idp admin-add-user-to-group")
     printf '%s\n' "${FAKE_AWS_LOG:-}" >>"${FAKE_LOG:?}"
     ;;
   "cognito-idp list-users")
-    printf '\n'
+    printf '%b\n' "${FAKE_USERNAMES:-}"
     ;;
   "dynamodb scan")
     if [[ "$*" == *"--filter-expression"* ]]; then
@@ -59,6 +77,8 @@ export TRIAL_CHANGE_REQUEST_TABLE=sample-change-requests
 export TRIAL_ROLE_NAMES=trial-role
 export FAKE_LOG="$TMP_DIR/aws.log"
 export FAKE_AWS_LOG=called
+export FAKE_SSM_VALUE="$TMP_DIR/trial-end-at"
+printf '1970-01-01T00:00:00Z\n' >"$FAKE_SSM_VALUE"
 mkdir -p "$TRIAL_BASELINE_DIR"
 touch "$TRIAL_BASELINE_DIR/.trial-reset-ok"
 
@@ -104,5 +124,46 @@ rm -f "$TRIAL_BASELINE_DIR/.trial-reset-ok"
 env -u TRIAL_ROLE_NAMES FAKE_TRIAL_END_AT=1970-01-01T00:00:00Z \
   "$SCRIPT_DIR/reset-trial-site.sh" >/dev/null
 [[ -f "$TRIAL_BASELINE_DIR/.trial-reset-ok" ]]
+
+# 初期化 → 作成の順で、24 時間の待機が効くこと（Issue #307）。
+before=$(date -u +%s)
+"$SCRIPT_DIR/reset-trial-site.sh" >/dev/null
+after=$(date -u +%s)
+stored=$(date -u -d "$(cat "$FAKE_SSM_VALUE")" +%s)
+if (( stored < before || stored > after )); then
+  printf 'reset did not record its completion time\n' >&2
+  exit 1
+fi
+if output=$("$SCRIPT_DIR/create-trial-user.sh" user@example.com 2>&1); then
+  printf 'a new trial started immediately after reset\n' >&2
+  exit 1
+fi
+if [[ "$output" != *"grace period"* ]]; then
+  printf 'unexpected rejection reason after reset: %s\n' "$output" >&2
+  exit 1
+fi
+FAKE_TRIAL_END_AT="$(date -u -d "@$((stored - 86400))" '+%Y-%m-%dT%H:%M:%SZ')" \
+  "$SCRIPT_DIR/create-trial-user.sh" user@example.com >/dev/null
+
+# 途中で失敗した初期化は、期限を過去のままにし、次の試用を許さない。
+if FAKE_FAIL="dynamodb scan" "$SCRIPT_DIR/reset-trial-site.sh" >/dev/null 2>&1; then
+  printf 'failed reset was reported as successful\n' >&2
+  exit 1
+fi
+[[ "$(cat "$FAKE_SSM_VALUE")" == "1970-01-01T00:00:00Z" ]]
+[[ ! -e "$TRIAL_BASELINE_DIR/.trial-reset-ok" ]]
+if "$SCRIPT_DIR/create-trial-user.sh" user@example.com >/dev/null 2>&1; then
+  printf 'a new trial started after a failed reset\n' >&2
+  exit 1
+fi
+
+# AWS CLI の text 出力は、複数のユーザー名をタブ区切りの 1 行で返す。
+FAKE_USERNAMES='trial-aaa\ttrial-bbb' "$SCRIPT_DIR/reset-trial-site.sh" >/dev/null
+for username in trial-aaa trial-bbb; do
+  if ! grep -qE -- "--username $username\$" "$FAKE_LOG"; then
+    printf 'trial user was not deleted individually: %s\n' "$username" >&2
+    exit 1
+  fi
+done
 
 printf 'trial scripts: PASS\n'

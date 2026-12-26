@@ -15,7 +15,7 @@ check_account
 acquire_trial_lock
 rm -f "$(trial_reset_marker)"
 
-epoch=$(date -u -d '1970-01-01T00:00:00Z' +%s)
+# まず期限を過去にして、API を止める。途中で失敗したときもこの値のまま残る。
 aws_trial ssm put-parameter \
   --name "$TRIAL_END_AT_PARAMETER" \
   --type String \
@@ -27,7 +27,7 @@ usernames=$(aws_trial cognito-idp list-users \
   --user-pool-id "$TRIAL_USER_POOL_ID" \
   --filter 'username ^= "trial-"' \
   --query 'Users[].Username' \
-  --output text | tr -d '\r')
+  --output text | tr -d '\r' | tr '\t' '\n')
 while IFS= read -r username; do
   [[ -z "$username" ]] && continue
   aws_trial cognito-idp admin-delete-user \
@@ -110,6 +110,17 @@ if [[ -n "${TRIAL_ROLE_NAMES:-}" ]]; then
   done
 fi
 
+# 完了した時刻を終了日時に記録する。create-trial-user.sh は、ここから 24 時間は作成を拒否する。
+# ユーザーを削除するまでは新しい ID トークン（有効期間 24 時間）を取得できるので、
+# 本来の試用の終了日時ではなく、削除の後の時刻から数える（Issue #307）。
+reset_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+aws_trial ssm put-parameter \
+  --name "$TRIAL_END_AT_PARAMETER" \
+  --type String \
+  --value "$reset_at" \
+  --overwrite \
+  >/dev/null
+
 touch "$(trial_reset_marker)"
 printf 'trial_site_reset=ok\n'
-printf 'reset_epoch=%s\n' "$epoch"
+printf 'next_trial_available_at=%s\n' "$(date -u -d "$reset_at + 24 hours" '+%Y-%m-%dT%H:%M:%SZ')"

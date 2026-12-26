@@ -60,6 +60,7 @@ CI（`.github/workflows/ci.yml`）と同じ検査は、**まとめて手元で�
 ./.github/scripts/guide-parity.test.sh               # その検査の回帰テスト
 ./.github/scripts/agent-rules-parity.sh              # 規則ファイル（.claude/rules/）と Copilot CLI の入口の対応（Issue #276）
 ./.github/scripts/agent-rules-parity.test.sh         # その検査の回帰テスト
+./scripts/trial-site/test.sh                        # 試用サイトの運用スクリプトの回帰テスト（AWS 接続なし。Issue #307）
 ./cloudformation/target-roles.test.sh                # ターゲット側ロールのテンプレートの不変条件
 ./.github/scripts/protected-values-guard.sh          # 保護値の検査（gitleaks 8.30.1 が必要）
 (cd infra && terraform fmt -check -recursive && terraform init -backend=false && terraform validate)

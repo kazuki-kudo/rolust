@@ -241,6 +241,10 @@ jobs:
       - name: Release のスクリプトの回帰テスト
         run: ./.github/scripts/release.test.sh
 
+      # 偽の AWS CLI を使い、AWS には接続しない（Issue #307）。
+      - name: 試用サイトの運用スクリプトの回帰テスト
+        run: ./scripts/trial-site/test.sh
+
       - name: 手順書の整合検査の回帰テスト
         run: ./.github/scripts/guide-parity.test.sh
 

@@ -37,6 +37,7 @@
 > **追記**（Issue #139 により 2026-10-07）: CRUD 系統の実行ロールに、許可アカウントの SSM パラメータ 1 件への `ssm:GetParameter` を足した（3.11）。ユーザプールに登録できる IAM ユーザのアカウント ID を許可リストに限るため（requirements.md FR-1.11）。IAM・STS の権限は変わらない。
 > **追記**（Issue #170 により 2026-10-15）: Diff 系統に、登録済みの割り当てと実際の信頼ポリシーの乖離の確認（FR-4.9。`GET /api/drift`）を足した。読むのは `iam:GetRole` と、別アカウントの Reader の引き受けだけで、**権限（IAM ポリシー）は変えない**。API Gateway の経路（`infra/apigateway.tf` の `api_leaf_routes` の `drift`）を足しただけで、Diff の実行ロールのポリシーは増えない。2 節の表の Diff の担当に FR-4.9 を足した。設計は spec `docs/superpowers/specs/2026-10-15-trust-drift-check-design.md`。
 > **追記**（Issue #172 により 2026-10-16）: Diff 系統に、乖離を直す 2 つの操作（FR-4.10・FR-4.11。`POST /api/drift/restore`・`POST /api/drift/adopt`）を足した。操作の時点で対象の 1 ロールの信頼ポリシーを読み直す（`iam:GetRole`、別アカウントのロールは Reader の引き受け）だけで、IAM は書かない（`restore` は下書きの申請を作るだけ、`adopt` は DynamoDB の記録を更新するだけ）。**権限（IAM ポリシー）は変えない**。DynamoDB の読み書きは全 Lambda 共通（3.4）なので、Diff の実行ロールに足すものは無い。`iam:UpdateAssumeRolePolicy` は引き続き Apply 系統だけが持つので、FR-3.2 の構造的な担保は変わらない。API Gateway の経路は `infra/apigateway.tf` の `drift_child`（`restore`・`adopt`）を足しただけ。2 節の表の Diff の担当に FR-4.10・FR-4.11 を足した。設計は spec `docs/superpowers/specs/2026-10-16-drift-repair-design.md`。
+> **追記**（Issue #307 により 2026-12-26）: 3 系統の実行ロールに、試用の終了日時の SSM パラメータ 1 件への `ssm:GetParameter` が足されたことを記した（3.12。実装は Issue #301）。IAM・STS の権限は変わらない。
 
 ソースタグは `requirements.md` の規約に従う（`[FR-x]` / `[Q<n>]` / `[derived]`）。`[derived]` は要件書にも回答にも直接の記述がなく本メモで導出した判断であり、`code-generation` 実行時に確認する対象。
 
@@ -422,6 +423,24 @@ FR-6.1 の手段として Basic 認証を選び、資格情報を SSM Parameter 
 - **値は Terraform の管理外**（`ignore_changes`）。apply が運用者の足したアカウントを初期値で上書きしないことを、plan-guard の R-8 が見る。
 - **self_role_arns・DenySelfEscalation は変わらない**（新しい IAMロールを作らず、既存の CRUD 実行ロールにインラインポリシーを足すだけ。Terraform が書く）。plan-guard の R-12(d)（`sts` の Action の混入）は、この Statement に当たらない。
 - **実測**: 反映の前後に、本番で、許可外のアカウントの登録が 400 になること、許可リストに足すと登録できること、パラメータを読めないとき 502 で拒否されることを確かめる（モックでは確かめられない。手順は Issue #139 の PR の説明に残す）。
+
+### 3.12 3 系統共通 — 試用の終了日時の読み取り（Issue #301。Issue #307 により 2026-12-26 追記）
+
+（`infra/lambda.tf` の `lambda_ssm_trial_end_at` の実装を記す）
+
+```json
+{
+  "Sid": "ReadTrialEndAt",
+  "Effect": "Allow",
+  "Action": "ssm:GetParameter",
+  "Resource": "arn:aws:ssm:ap-northeast-1:123456789012:parameter/rolust/trial/end-at"
+}
+```
+
+- **用途**: 試用専用の環境（`trial_enabled = true`）で、API がリクエストごとに試用の終了日時を確かめる（requirements.md FR-6.6。`packages/api/src/trial-expiry.ts`）。どの系統の API も期限後に拒否するので、CRUD・Diff・Apply の 3 つに付ける。
+- **`trial_enabled` に関わらず付く**。既定（`false`）の環境でもパラメータとポリシーは作られるが、API は読まない。
+- **Resource は 1 件に固定する**。String のパラメータなので `kms:Decrypt` は要らない。
+- **値は Terraform の管理外**（`ignore_changes`）。運用スクリプト（`scripts/trial-site/`）が書く。
 
 ---
 
