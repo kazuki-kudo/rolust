@@ -4,6 +4,8 @@
 
 Rolust は、AWS IAM ロールの**信頼ポリシー**を、申請と差分の確認を経て更新する管理ツールです。自分の AWS アカウントにデプロイして使います。
 
+デプロイせずに操作してみたい方は、[試用サイト](#試用サイトで試す)に申し込めます。
+
 Rolust は、ジャンプアカウントを経由するスイッチロール運用を想定しています。AWS IAM Identity Center（IIC）を使った運用には対応していません。
 
 - **信頼ポリシー**（`AssumeRolePolicyDocument`）は、その IAM ロールを誰（どの IAM ユーザやサービス）が引き受けられるかを決める JSON です。
@@ -76,6 +78,16 @@ flowchart LR
 Lambda を 3 系統に分けているのは、権限を分けるためです。信頼ポリシーを書き換える権限（`iam:UpdateAssumeRolePolicy`）は、特権昇格の経路になりうるので、`apply` だけに持たせています。マトリクスの編集を担う `crud` は、IAM への書き込み権限を持ちません。
 
 ## 試す
+
+### 試用サイトで試す
+
+自分の AWS アカウントにデプロイせずに、試用サイトで 3 日間操作できます。[申込みフォーム](https://forms.gle/TSSmfTF7LRG35W8b6)（日本語・英語）から申し込んでください。
+
+- 同時に試用できるのは 1 人です。申込みの内容を確認し、承認した方にだけ招待メールを送ります。
+- 扱えるのは、試用専用の IAM ユーザと IAM ロールだけです。データは試用の終了後に初期化します。
+- AWS の認証情報・パスワード・AWS アカウント ID は、フォームに入力しないでください。
+
+### 自分の AWS アカウントに入れる
 
 概要（overview）・導入（setup）・認証（access-control）・クロスアカウント（cross-account）・管理対象のロール（managed-roles）・制約（limitations）の手順書は**英語版もあります**。ほかの手順書は日本語のみです。ここでは流れだけを示します。詳しくは [docs/guide/setup.md](docs/guide/setup.md) を読んでください（英語版は [docs/guide/en/setup.md](docs/guide/en/setup.md)）。
 

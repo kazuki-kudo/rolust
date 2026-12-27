@@ -4,6 +4,8 @@
 
 Rolust is a management tool that updates the **trust policies** of AWS IAM roles, through requests and a reviewed diff. You deploy it into your own AWS account.
 
+To try it without deploying it, you can apply for the [trial site](#use-the-trial-site).
+
 Rolust is intended for switch-role operations through a jump account. It does not support operations using AWS IAM Identity Center (IIC).
 
 - A **trust policy** (`AssumeRolePolicyDocument`) is the JSON that decides who (which IAM users or services) can assume an IAM role.
@@ -76,6 +78,16 @@ flowchart LR
 The Lambda functions are split into three so that their permissions can be separated. The permission to rewrite trust policies (`iam:UpdateAssumeRolePolicy`) can be a path to privilege escalation, so only `apply` has it. `crud`, which handles editing the matrix, has no write permission to IAM.
 
 ## Try it
+
+### Use the trial site
+
+You can use the trial site for three days without deploying Rolust into your own AWS account. Apply through the [application form](https://forms.gle/TSSmfTF7LRG35W8b6) (in Japanese and English).
+
+- Only one person can use the trial site at a time. We review each application and send an invitation email only if it is approved.
+- You can use only the IAM users and IAM roles prepared for the trial. The data is reset after the trial ends.
+- Do not enter AWS credentials, passwords, or AWS account IDs in the form.
+
+### Install it in your own AWS account
 
 The overview, setup, authentication, cross-account, managed roles, and limitations guides are available **in English**; the other guides are in Japanese only. This section shows only the flow. For the details, read [docs/guide/en/setup.md](docs/guide/en/setup.md) (the Japanese original is [docs/guide/setup.md](docs/guide/setup.md)).
 
