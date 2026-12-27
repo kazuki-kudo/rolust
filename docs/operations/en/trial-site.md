@@ -47,6 +47,8 @@ Create 20 fixed trial IAM users and 10 fixed trial IAM roles, and register them 
 
 After Terraform is applied, the SSM `trial_end_at` parameter starts with an expired value. The trial-user script updates it to three days after the start time.
 
+Deploy with `./scripts/deploy/rolust-env.sh <environment> plan` and then `apply`. `apply` stops while a trial is in progress. See "反映（メンテナー）" in `docs/development.md` (Japanese) for where the settings live.
+
 ## Review an application
 
 1. Review the Forms response.

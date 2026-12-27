@@ -1,5 +1,6 @@
 # CD Configuration — Rolust
 
+> **追記注記**（Issue #313 により 2026-12-27 追記）: メンテナーの反映先が、本番と試用サイト（Issue #301）の 2 つになった。Q2 を訂正し、反映の入口を `scripts/deploy/rolust-env.sh` にした（D-9）。利用者の導入先の手順（`docs/guide/`）は変えていない。
 > **追記注記**（Issue #262 により 2026-11-19 追記）: Release の tarball の直下に、利用者の AI コーディングエージェント向けの指示書 `AGENTS.md`（実体。正本はリポジトリの `docs/tarball-agent-instructions.md`）と `CLAUDE.md`（`@AGENTS.md` の 1 行）を入れる。`build-release.sh` が正本を複写して `CLAUDE.md` を書き出し、正本そのものは tarball に入れない。`check-release.sh` は、`AGENTS.md` が正本と同一であること、`CLAUDE.md` が `@AGENTS.md` の 1 行であること、2 本に CR が無いこと、正本が混ざっていないことを検査する。リポジトリ直下の `CLAUDE.md`（開発者向け）は tarball に入らない。`release.yml` の権限・D-7（CD は反映しない）は変わらない。
 > **追記注記**（Issue #240 により 2026-11-03 追記）: Release の tarball に `CHANGELOG.md`（版ごとの、利用者に影響する変更と、更新時にやること）を入れ、`release.yml` はその版の節を Release の本文の先頭に置く（自動生成のノートはその後ろに続く）。`check-release.sh` は、本番の版（タグに `-` を含まない）では `CHANGELOG.md` にそのタグの節が空でなくあることを検査し、無ければ Release を作らない（prerelease は除く）。`release.yml` の権限・D-7（CD は反映しない）は変わらない。書き方と Release の手順は `CONTRIBUTING.ja.md`（Issue #283 により 2026-12-06 訂正: 訂正前は `CONTRIBUTING.md`。日本語の正本を `CONTRIBUTING.ja.md` に移した）。
 > **追記注記**（Issue #181 により 2026-10-19 追記）: 公開リポジトリでは、`cd.yml`（`main` への push ごとの `terraform plan` と `guard`）を廃止した（D-8）。公開リポジトリの Actions の実行ログは、GitHub のアカウントを持つ誰でも読める。ログにはバケット名や ARN の形でアカウント ID が出る（廃止前の実行ログで 34 行。成果物を作らない形にしても、ログは残る）。plan と guard は手元で走らせる（`docs/guide/operations.md`・`setup.md` の手動経路。D-7 により、これが唯一の反映経路でもある）。`plan-guard.sh` と `plan-guard.test.sh`（`ci.yml` の `plan-guard` ジョブ）は残る。CI ロール `rolust-ci-plan` は使い道がなくなったので削除し（P-3）、リポジトリ変数（§ リポジトリ変数）は新リポジトリに置かない。`ci.yml`・`release.yml` は AWS の資格情報を使わない（`id-token`・`aws-actions`・`secrets`・`vars` が無く、`pull_request` でも OIDC を使わない）。以下の本文は、廃止した CD の設計の記録として残し、変わった箇所に来歴を添えた。D-7（反映しない）は変わらない。
@@ -80,7 +81,7 @@
 | # | 決定 | 出所 |
 |---|---|---|
 | Q1' | **PR では AWS ロールを引き受けない。** `terraform plan` は `main` への push 後・承認前に走る | `cicd-pipeline.md` § 決定 — PR 経路の権限境界（決定 A） |
-| Q2 | 環境の段階を設けない。`jump` アカウントに単一環境 | 質問 Q2 = A |
+| Q2 | 環境の段階を設けない。`jump` アカウントに単一環境（Issue #313 により 2026-12-27 訂正: 反映先は、本番と試用サイトの 2 つ。別アカウント・別 state の独立した環境で、一方から他方へ昇格させる段階ではない） | 質問 Q2 = A |
 | D-1 | デプロイ戦略は **in-place**（Terraform の収束）。blue/green・canary を採らない | 導出 |
 | D-2 | フィーチャーフラグを導入しない | 導出 |
 | D-3 | ロールバックは git のリビジョンを戻して `npm run build` + `terraform apply` | 導出 |
@@ -89,6 +90,7 @@
 | D-6 | 赤信号を **承認の前**に機械で検査し、該当したら落とす（3.4 時点で R-1〜R-8。3.7 のタグ方式追随で **R-1〜R-9** になった。Issue #24 で R-10 を足し **R-1〜R-10** になった（Issue #24 により 2026-09-27 追記）。Issue #76 で R-11 を足し **R-1〜R-11** になった（Issue #76 により 2026-09-29 追記）。Issue #85 で R-12 を足し **R-1〜R-12** になった（Issue #85 により 2026-09-30 追記））。CD に承認と apply が無くなった後は、手動経路で apply する者が apply の前に走らせる。CD の `guard` は `main` の plan の継続検査である（D-7。Issue #51 により 2026-09-26 追記） | `cicd-pipeline.md` § 承認者のための plan 読み方（実装を 4.1 に委ねている） |
 | D-7 | **P-4 は成立させない。CD は反映を行わず、`plan`・`guard` による `main` の継続検査だけを担う。反映は `docs/guide/` の手動経路（Issue #178 により 2026-10-18 訂正）（plan → plan-guard → `terraform apply tfplan` → 401 の確認）だけで行う。** Environment `production` は `main` 限定の branch policy を付けたまま残す（§ D-7 — apply 経路を閉じる）（Issue #51 により 2026-09-26 追記） | 依頼者の決定（2026-09-26、GitHub のプランを変えない）、Issue #51 |
 | D-8 | **公開リポジトリでは CD（`cd.yml`）を持たない。** `main` の plan の継続検査はやめ、plan と plan-guard は反映する者が手元で走らせる。CI ロール `rolust-ci-plan` を削除し、リポジトリに AWS 関連の変数を置かない（Issue #181 により 2026-10-19 追記） | 依頼者の決定（2026-10-19）、Issue #181 |
+| D-9 | **メンテナーの反映は、環境名を必ず指定する `scripts/deploy/rolust-env.sh` から行う。** 設定は `.local/env/<環境名>/`（gitignore 済み）に分け、`infra/` には置かない。アカウント・state の場所・`project_name`・`trial_enabled` が期待値と違う、plan の後にコード・成果物・設定が変わった、試用中の利用者がいる、のどれかなら反映の前に止める。Terraform の workspace は、2 つの環境の backend が別アカウントの別バケットなので使わない | Issue #313（2026-12-27） |
 
 ### Q1 は Q1' に上書きされた
 
