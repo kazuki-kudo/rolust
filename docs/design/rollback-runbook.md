@@ -65,6 +65,17 @@ aws cloudfront create-invalidation \
 （P-1 の解消により state はリモートになった）。`infra/backend.hcl` を持っていない場合は
 `infra/backend.hcl.example` から作る。
 
+**メンテナーの環境（本番・試用サイト）では、上の `terraform` のコマンドを直接実行せず、環境名を指定する
+`rolust-env.sh` を使う**（Issue #313 により 2026-12-27 追記。`cd-config.md` D-9）。`git checkout` と `npm ci` の後に、
+次を実行する。ビルド・plan-guard・キャッシュの無効化・動作の確認も、このスクリプトが行う。
+
+```bash
+./scripts/deploy/rolust-env.sh <環境名> plan
+./scripts/deploy/rolust-env.sh <環境名> apply
+```
+
+Issue #313 より前のコミットには、このスクリプトが無い。壊れた変更だけを `git revert` したブランチから反映する。
+
 `git checkout <戻したいコミット>` は、そのコミット時点の `plan-guard.sh` も戻した版にする。古い版は現行の赤信号（R-1〜R-12。Issue #24 により 2026-09-27 訂正。Issue #76 により 2026-09-29 訂正。Issue #85 により 2026-09-30 訂正）を
 すべては持たないことがあるので、検査は現行の `main` の `plan-guard.sh`（`git show main:.github/scripts/plan-guard.sh`）でも通す。
 

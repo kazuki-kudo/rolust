@@ -249,6 +249,10 @@ jobs:
       - name: 試用サイトの運用スクリプトの回帰テスト
         run: ./scripts/trial-site/test.sh
 
+      # 偽の aws・terraform を使い、AWS には接続しない（Issue #313）。
+      - name: 環境を名指しする反映スクリプトの回帰テスト
+        run: ./scripts/deploy/test.sh
+
       - name: 手順書の整合検査の回帰テスト
         run: ./.github/scripts/guide-parity.test.sh
 

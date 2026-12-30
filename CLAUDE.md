@@ -40,6 +40,8 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration   # �
 ./.github/scripts/agent-rules-parity.test.sh                         # その検査の回帰テスト
 ./cloudformation/target-roles.test.sh                                # ターゲット側ロールのテンプレートの不変条件（PyYAML のある Python が要る。PYTHON= で指す）
 ./scripts/trial-site/test.sh                                         # 試用サイトの運用スクリプトの回帰テスト（偽の AWS CLI。Issue #307）
+./scripts/deploy/rolust-env.sh <環境名> plan|apply|verify             # 反映（環境名は必須。設定は .local/env/<環境名>/。Issue #313）
+./scripts/deploy/test.sh                                             # その停止条件の回帰テスト（AWS には接続しない）
 ./.github/scripts/protected-values-guard.sh                          # 保護値の検査（追跡ファイルと起点以降の履歴・メッセージ。gitleaks 8.30.1 が要る。Issue #177）
 ./.github/scripts/protected-values-guard.test.sh                     # 保護値の検査の回帰テスト
 (cd infra && terraform fmt -check -recursive && terraform init -backend=false && terraform validate)
@@ -58,7 +60,7 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration   # �
 - README は日本語（`README.ja.md`）を正本とし、英語（`README.md`）は日本語から訳す。README を変える PR は 2 本を同じ PR で更新し、見出しの構造・順序とリンクを 1 対 1 に揃える。`docs/guide/` は日本語が正本で、`README.md`・`overview.md`・`setup.md`・`access-control.md`・`cross-account.md`・`managed-roles.md`・`limitations.md` の 7 本が `docs/guide/en/` に英語版を持つ。この 7 本を変える PR は日本語版と英語版を同じ PR で更新し、見出しの階層の列の一致を `guide-parity.sh` が検査する。ほかの手順書は日本語のみで、英訳しない（Issue #205 により 2026-11-03 訂正: 訂正前は `docs/guide/` 全体を日本語のみとしていた。Issue #245 により 2026-11-03 追記: `cross-account.md` を足して 3 本にした。Issue #283 により 2026-12-06 訂正: `README.md`・`overview.md`・`managed-roles.md`・`limitations.md` を足して 7 本にした。Issue #179。`CONTRIBUTING.ja.md` の「README を更新する」）。`CONTRIBUTING`・`SECURITY` も README と同じ形で、日本語の正本は `CONTRIBUTING.ja.md`・`SECURITY.ja.md`、英語版は `CONTRIBUTING.md`・`SECURITY.md`。`guide-parity.sh` はリポジトリ直下の `*.ja.md` と英語版の組も比べる。Issue テンプレートは 1 本の中で英語と日本語を併記する。Issue・PR・脆弱性の報告は日本語でも英語でも受け付け、書かれた言語で返事をする（Issue #283 により 2026-12-06 追記）。
 - 利用者に影響する変更（機能・画面・API の挙動、Terraform の変数や出力、更新のときの作業）は、同じ PR で `CHANGELOG.md` の `## 未リリース` に追記する。`### 更新時にやること` は、通常の更新手順（`docs/guide/operations.md`）に加えて必要な作業があるときだけ書く。タグを打つ前に、見出しを `## vX.Y.Z - 日付` に改める PR を merge する（`CONTRIBUTING.ja.md` の「Release を出す」。Issue #240。Issue #283 により 2026-12-06 訂正: 訂正前は `CONTRIBUTING.md`）。
 - plan の実行方式（subagent-driven か inline か）は plan の承認時に選ぶ。
-- デプロイは Superpowers の工程に無い。terraform apply を伴う Issue は、plan の最終タスクに `docs/guide/operations.md` の手順による反映（CD は持たず、反映しない。`docs/design/cd-config.md` D-7・D-8）と、その実測を含める。
+- デプロイは Superpowers の工程に無い。terraform apply を伴う Issue は、plan の最終タスクに `docs/guide/operations.md` の手順による反映（CD は持たず、反映しない。`docs/design/cd-config.md` D-7・D-8）と、その実測を含める。反映は環境名を指定する `scripts/deploy/rolust-env.sh` で行い、`infra/` で `terraform plan`・`apply` を直接実行しない（本番と試用サイトを取り違えないため。同 D-9。Issue #313 により 2026-12-27 追記）。
 
 ## テスト方針
 

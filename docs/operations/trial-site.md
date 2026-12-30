@@ -47,6 +47,8 @@ auth_mode                   = "cognito"
 
 Terraform 適用後、SSM の `trial_end_at` は期限切れの初期値になっています。試用ユーザー作成スクリプトが開始時刻から3日後へ更新します。
 
+反映には `./scripts/deploy/rolust-env.sh <環境名> plan`・`apply` を使います。試用中の利用者がいる間は、`apply` が止まります。設定の置き場所は `docs/development.md` の「反映（メンテナー）」にあります。
+
 ## 申込みの確認
 
 1. Forms の回答を確認する。

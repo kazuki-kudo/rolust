@@ -62,6 +62,7 @@ CI（`.github/workflows/ci.yml`）と同じ検査は、**まとめて手元で�
 ./.github/scripts/agent-rules-parity.sh              # 規則ファイル（.claude/rules/）と Copilot CLI の入口の対応（Issue #276）
 ./.github/scripts/agent-rules-parity.test.sh         # その検査の回帰テスト
 ./scripts/trial-site/test.sh                        # 試用サイトの運用スクリプトの回帰テスト（AWS 接続なし。Issue #307）
+./scripts/deploy/test.sh                            # 環境を名指しする反映スクリプトの回帰テスト（AWS 接続なし。Issue #313）
 ./cloudformation/target-roles.test.sh                # ターゲット側ロールのテンプレートの不変条件
 ./.github/scripts/protected-values-guard.sh          # 保護値の検査（gitleaks 8.30.1 が必要）
 (cd infra && terraform fmt -check -recursive && terraform init -backend=false && terraform validate)
@@ -111,6 +112,29 @@ source .local/rolust.env && ROLUST_INTEGRATION=1 npm run test:integration
 - DEPLOY に IAM ユーザ `test1@example.com`〜`test3@example.com` が実在すること（IAM は実在しないプリンシパルを拒否します）。
 - 環境変数 `ROLUST_INTEGRATION_{DEPLOY,TARGET1}_{PROFILE,ACCOUNT}` を設定すること。**既定値はありません。** 書き込みの前に、プロファイルのアカウントが期待と一致するかを STS で照合し、違えば書き込まずに失敗します（誤ったアカウントの同名ロールを書き換えないため）。
 - 個人の値は、gitignore した `.local/` に置きます。雛形は `.local/rolust.env.example` で、`.local/rolust.env` に写して値を入れ、`source` で読み込みます。プロファイル名はリポジトリで強制しません。標準の `AWS_PROFILE` と、この個人設定を使います。
+
+## 反映（メンテナー）
+
+反映先が複数あるときは、環境名を必ず指定する `scripts/deploy/rolust-env.sh` を使います（Issue #313）。`infra/` で `terraform plan`・`apply` を直接実行しないでください。
+
+```bash
+./scripts/deploy/rolust-env.sh jump plan     # ビルド → 照合 → plan → plan-guard → 変更点の一覧
+./scripts/deploy/rolust-env.sh jump apply    # 直前の plan だけを反映 → キャッシュ無効化 → 動作確認
+./scripts/deploy/rolust-env.sh jump verify   # 動作だけを確かめる
+```
+
+環境ごとの設定は `.local/env/<環境名>/`（gitignore 済み）に置きます。
+
+| ファイル | 内容 | 雛形 |
+|---|---|---|
+| `env` | プロファイル・リージョンと、照合する期待値 | `scripts/deploy/env.example` |
+| `backend.hcl` | state の場所 | `infra/backend.hcl.example` |
+| `terraform.tfvars` | Terraform の変数 | `infra/terraform.tfvars.example` |
+
+- `infra/terraform.tfvars` は置きません。どの環境の plan でも自動で読み込まれ、別の環境の値が混ざるためです。あればスクリプトが止まります。
+- アカウント・state の場所・`project_name`・`trial_enabled` が期待値と違うとき、plan の後にコード・成果物・設定が変わったときは、反映の前に止まります。
+- 試用中の利用者がいるときも止まります。開いたままの画面が動かなくなりうることを了承して進めるなら、`apply --allow-active-trial` を使います。
+- plan ファイルには API キーの値が入るので、反映の後に自動で消します。反映しないことにした plan は `.local/env/<環境名>/plan/` を消してください。
 
 ## 改行コード
 

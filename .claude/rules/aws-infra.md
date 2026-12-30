@@ -17,7 +17,7 @@ paths:
 
 ## Terraform
 
-- state は jump アカウントの共有 state バケットに置き、鍵は `rolust/infra/terraform.tfstate`。ロックは S3 ネイティブ（`use_lockfile`、Terraform 1.10 以上）で、DynamoDB テーブルは使わない。実バケット名は `infra/backend.hcl`（gitignore 済み）にある。
+- state は jump アカウントの共有 state バケットに置き、鍵は `rolust/infra/terraform.tfstate`。ロックは S3 ネイティブ（`use_lockfile`、Terraform 1.10 以上）で、DynamoDB テーブルは使わない。実バケット名は `infra/backend.hcl`（gitignore 済み）にある。（Issue #313 により 2026-12-27 訂正: 反映先は本番と試用サイトの 2 つで、state も別。backend と変数は `.local/env/<環境名>/` に置き、反映は `scripts/deploy/rolust-env.sh <環境名>` で行う。`infra/` には置かない）
 - `infra/bootstrap/` は、state バケットを持たない第三者向けの任意経路として残す。jump は既存バケットを指すだけで bootstrap を実行しない。削除すると第三者が `terraform init` で行き止まりになり、NFR-4 / SM-2 が成立しない。
 - 自分が使う Terraform backend は、自分の設定では管理できない（鶏卵構造）。そこへ加えた統制は IaC に載らないため、再現コマンドと「IaC 管理外である」事実を文書に明記する。
 - リソース名は属性を保証しない。state バケット名に ap-northeast-1 とあっても、実体は us-east-1 でありうる（`terraform init` が HTTP 301 で落ちて判明した）。名前から読み取らず、`aws s3api head-bucket` などで実測する。
